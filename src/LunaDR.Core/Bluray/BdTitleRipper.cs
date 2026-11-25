@@ -174,7 +174,12 @@ public sealed class BdTitleRipper {
 		Report(RipPhase.FindingKey);
 		using var aacs = AacsDecryptor.ForDisc(_root);
 		if (aacs?.KeyNote is { } keyNote) warnings.Add(keyNote);
-		if (BdScanner.HasBdPlus(_root)) warnings.Add(BdScanner.BdPlusNote);
+		BdPlusTable? bdPlus = null;
+		int bdPlusPatches = 0;
+		if (BdScanner.HasBdPlus(_root)) {
+			bdPlus = BdPlusTable.ForDisc(_root, out string bdPlusNote);
+			warnings.Add(bdPlus is null ? bdPlusNote + " " + BdScanner.BdPlusNote : bdPlusNote);
+		}
 		var plan = BuildPlan(options, warnings);
 
 		Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(outputPath))!);
@@ -351,6 +356,8 @@ public sealed class BdTitleRipper {
 				long clipBytes = Math.Min(fs.Length, maxBytes / AacsDecryptor.UnitSize * AacsDecryptor.UnitSize);
 				var buffer = new byte[AacsDecryptor.UnitSize * UnitsPerRead];
 				long position = 0;
+				var patcher = bdPlus is not null && int.TryParse(item.ClipId, out int clipNumber) ? bdPlus.ForClip(clipNumber) : null;
+				if (bdPlus is not null && patcher is null) warnings.Add($"The BD+ conversion table has no patches for clip {item.ClipId}; it is ripped without BD+ repairs.");
 				Report(RipPhase.Ripping);
 				while (position < clipBytes) {
 					cancel.ThrowIfCancellationRequested();
@@ -363,6 +370,7 @@ public sealed class BdTitleRipper {
 						if (unit.IndexOfAnyExcept((byte)0) < 0) continue;   // an unreadable unit (left as zeros)
 						if (aacs is not null && !UnitRecovery.Decrypt(aacs, unit, position + u, health, direct.TryRead, () => Report(RipPhase.Ripping)))
 							continue;
+						patcher?.Apply(unit, position + u);
 						for (int p = 0; p < AacsDecryptor.UnitSize; p += AacsDecryptor.PacketSize) demux.Feed(unit.Slice(p + 4, 188));
 					}
 					foreach (var pes in demux.TakeReady()) Handle(pes);
@@ -373,6 +381,7 @@ public sealed class BdTitleRipper {
 				}
 				demux.Flush();
 				foreach (var pes in demux.TakeReady()) Handle(pes);
+				bdPlusPatches += patcher?.Applied ?? 0;
 				if (demux.BadPackets > 0) warnings.Add($"Clip {item.ClipId}: {demux.BadPackets:N0} damaged transport packets were skipped.");
 			}
 			itemIndex = _mpls.Items.Count - 1;
@@ -390,6 +399,7 @@ public sealed class BdTitleRipper {
 			if (pending.Count > 0) WriteGop(pending, long.MaxValue);
 			if (!headerWritten) throw new InvalidDataException($"Playlist {Playlist:00000}: no video key frame found; nothing was written.");
 
+			if (bdPlus is not null) warnings.Add($"BD+: {bdPlusPatches:N0} patch(es) written into the stream.");
 			if (health.Unreadable > 0)
 				warnings.Add($"Damaged spot on the disc: {health.Unreadable:N0} unit(s) of 6 KB could not be read and were skipped; the picture and sound may jump there.");
 			if (lateSubtitles > 0) warnings.Add($"{lateSubtitles:N0} subtitle display set(s) came too late in the stream to be placed and were left out ({firstLate}).");

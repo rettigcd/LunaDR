@@ -5,7 +5,10 @@ using System.Text.RegularExpressions;
 namespace LunaDR.Core.Bluray;
 
 /// <summary>A disc's entry in a key file: title, volume unique key (VUK) and/or unit keys.</summary>
-public sealed record KeyDbEntry(string DiscId, string Title, byte[]? Vuk, IReadOnlyList<byte[]> UnitKeys);
+public sealed record KeyDbEntry(string DiscId, string Title, byte[]? Vuk, IReadOnlyList<byte[]> UnitKeys) {
+	/// <summary>The disc's media key (the line's "M" field, 16 bytes), which names its BD+ conversion table; null if the line has none.</summary>
+	public byte[]? MediaKey { get; init; }
+}
 
 /// <summary>
 /// The libaacs key file (KEYDB.cfg), supplied by the owner; this program never downloads keys.
@@ -42,9 +45,10 @@ public static partial class KeyDb {
 		string id = line[..eq].Trim();
 		if (!id.StartsWith("0x", StringComparison.OrdinalIgnoreCase) || id.Length != 42) return null;
 		var fields = line[(eq + 1)..].Split('|').Select(f => f.Trim()).ToList();
-		byte[]? vuk = null;
+		byte[]? vuk = null, mediaKey = null;
 		var unitKeys = new List<byte[]>();
 		for (int i = 1; i < fields.Count; i++) {
+			if (fields[i] == "M" && i + 1 < fields.Count && Hex(fields[i + 1]) is { Length: 16 } mk) mediaKey = mk;
 			if (fields[i] == "V" && i + 1 < fields.Count && Hex(fields[i + 1]) is { Length: 16 } v) vuk = v;
 			if (fields[i] == "U") {
 				for (int j = i + 1; j < fields.Count && UnitKeyPattern().Match(fields[j]) is { Success: true } m; j++) {
@@ -54,7 +58,7 @@ public static partial class KeyDb {
 				}
 			}
 		}
-		return new KeyDbEntry(id[2..].ToUpperInvariant(), fields[0], vuk, unitKeys);
+		return new KeyDbEntry(id[2..].ToUpperInvariant(), fields[0], vuk, unitKeys) { MediaKey = mediaKey };
 	}
 
 	private static byte[]? Hex(string s) =>
