@@ -833,7 +833,7 @@ Decision: no BD+ virtual machine for now; a disc without its table is ripped as 
 
 ## 2026-11-25 13:50
 
-**Tested BD+ repair on a real disc:** Empire Strikes Back (media key from the disc's KEYDB.cfg line, table `2041290E…_EMPIRE_STRIKES_BACK.bin` taken from the owner's 2019-09-29 table archive into %APPDATA%dplus\convtab).
+**Tested BD+ repair on a real disc:** Empire Strikes Back (media key from the disc's KEYDB.cfg line, table `2041290E…_EMPIRE_STRIKES_BACK.bin` taken from the owner's 2019-09-29 table archive into %APPDATA%\bdplus\convtab).
 The first 400 MB of playlist 00501: 108 ffmpeg decode error lines without the table, 1 with it (630 patches written); that one is in the last 3 s, where the test rip was cut off. The first 66 s decode clean.
 Not yet done: a full-length rip.
 
