@@ -174,6 +174,9 @@ public sealed class MainViewModel : ViewModelBase {
 	/// <summary>Supplied by the window: shows a message (problems that stop Start).</summary>
 	public Action<string>? ShowMessage { get; set; }
 
+	/// <summary>Supplied by the window: shows an informational pop-up (the rip finished).</summary>
+	public Action<string>? ShowDone { get; set; }
+
 	/// <summary>Folder the MKV files are written to; remembered between runs.</summary>
 	public string OutputFolder {
 		get => _outputFolder;
@@ -475,6 +478,7 @@ public sealed class MainViewModel : ViewModelBase {
 		IProgress<RipJobItemResult> finished = new Progress<RipJobItemResult>(r => Results.Add(new ResultRow(r)));
 		string videoTs = _videoTs!;   // both callers return early when no disc is scanned
 		bool cancelled = false;
+		string? doneMessage = null;
 		try {
 			var options = new RipOptions { TrueHdCore = TrueHdCore, ProgressLogFolder = RipOptions.DefaultProgressLogFolder };
 			var results = await Task.Run(() => new RipJob(videoTs, items, options).Run(progress.Report, _cancel.Token, finished.Report));
@@ -485,6 +489,7 @@ public sealed class MainViewModel : ViewModelBase {
 			OverallProgress = 1;
 			DriveStatusText = "";
 			OverallProgressText = $"All titles: {results.Count - failed} of {items.Count} ripped" + (failed > 0 ? $", {failed} failed" : "");
+			doneMessage = $"Rip complete: {results.Count - failed} track(s) ripped to {folder}." + (failed > 0 ? $"\n{failed} track(s) failed (see the list)." : "");
 		} catch (OperationCanceledException) {
 			cancelled = true;
 			RipStatus = "Cancelled; the unfinished file was removed.";
@@ -501,6 +506,7 @@ public sealed class MainViewModel : ViewModelBase {
 			RipPosition = -1;
 		}
 		if (!cancelled && PlaySoundWhenDone) NotificationSound.Play();
+		if (doneMessage is not null) ShowDone?.Invoke(doneMessage);
 	}
 
 	/// <summary>Which segment (position in <paramref name="segments"/>, 1-based cell numbers) a fraction of the playlist falls in, and how far into it.</summary>

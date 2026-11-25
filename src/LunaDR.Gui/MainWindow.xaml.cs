@@ -40,6 +40,7 @@ public partial class MainWindow : Window {
 			return dialog.ShowDialog(this) == true ? dialog.FolderName : null;
 		};
 		_vm.ShowMessage = text => MessageBox.Show(this, text, "LunaDR", MessageBoxButton.OK, MessageBoxImage.Warning);
+		_vm.ShowDone = text => MessageBox.Show(this, text, "LunaDR", MessageBoxButton.OK, MessageBoxImage.Information);
 		_vm.ConfirmCancel = () => MessageBox.Show(this, "Stop ripping? The title being ripped is not saved; titles already finished are kept.",
 			"LunaDR", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
 		_vm.AskAboutExistingFiles = files => {

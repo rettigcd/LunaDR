@@ -818,6 +818,11 @@ Instead ffmpeg (BtbN build, downloaded to the scratchpad; development check only
 Probe `bddecrypt`. Three tests (142 in all).
 Decision: BD+ stays out of scope (it needs an implementation of the BD+ virtual machine); the disc is reported instead of ripped silently.
 
+## 2026-11-25 10:27
+
+**Built:** a pop-up when a rip finishes ("Rip complete: N track(s) ripped to <folder>", plus the number that failed), so a finished rip can be told from one that never started.
+Not shown when the rip is cancelled. `MainViewModel.ShowDone`, wired to a MessageBox in `MainWindow`.
+
 ## 2026-11-30 07:57
 **Marked the CSS tables as original or derived** in `src/LunaDR.Core/Css/CssTables.cs` (owner's request), after checking every entry against formulas:
 - Original constants (no simple formula; not linear, affine or a bit reversal): Tab1, CryptTab0..CryptTab3.
