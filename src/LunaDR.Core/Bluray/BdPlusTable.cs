@@ -5,6 +5,8 @@ namespace LunaDR.Core.Bluray;
 /// <summary>
 /// A BD+ conversion table: the list of patches (5 bytes each) that repair the parts of a disc's streams that BD+ deliberately damaged.
 /// The table is supplied by the owner as a file named <c>&lt;media key, 32 hex digits&gt;.bin</c> (the libbdplus cache format; LunaDR never downloads it).
+/// The owner found the archives of tables (<c>yyyy-MM-dd_bdplus_tables*.7z</c>, re-packed as .zip) through this Doom9 thread:
+/// https://forum.doom9.org/showthread.php?p=1886086
 /// Two file layouts exist, both read here as libbdplus reads them:
 /// a full table (big-endian: 16-bit table count; per table a 32-bit ID, a 16-bit segment count and the segments' file offsets;
 /// per segment a 32-bit entry count, the entries' 32-bit packet indexes, then 16 bytes per entry),
