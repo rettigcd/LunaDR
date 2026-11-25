@@ -59,7 +59,8 @@ This file describes the present state only; the history is in [log.md](log.md).
 	`%APPDATA%\aacs` or `%LOCALAPPDATA%\aacs`), never downloaded. If the disc ID has no line, the unit keys of other lines whose title starts with the disc's volume name are tried and one is used only if it decrypts sample units of the disc (a warning says so; owner, 2026-11-23). Tracks: video, the first play item's audio (TrueHD as two tracks, TrueHD and its AC3 core;
 	the core is an option, on by default (owner): `RipOptions.TrueHdCore`, CLI `--truehd-core=on|off`, GUI checkbox "AC3 copy of TrueHD" shown for Blu-rays, remembered),
 	PGS subtitles; chapters from the entry marks (a mark within 1 s of the end dropped). VC-1 is a VfW track with decode times plus the decoder delay.
-	PGS display sets without an END segment are closed 2 s after they start. BD+ discs are repaired when the owner supplies the disc's conversion table (`BdPlusTable`: `<media key>.bin` in `%APPDATA%bdplusnvtab`, media key from the "M" field of KEYDB.cfg), untested on a real disc yet. UHD, 3D, menus and bus encryption are out of scope for now.
+	PGS display sets without an END segment are closed 2 s after they start. BD+ discs are repaired when the owner supplies the disc's conversion table (`BdPlusTable`: `<media key>….bin` in `%APPDATA%\bdplus\convtab`, or inside a `.zip` of tables there, copied out on first use; media key from the "M" field of KEYDB.cfg).
+	Checked on Empire Strikes Back (first 400 MB: 108 ffmpeg decode errors without the table, 1 with it); a full-length rip is still to do. UHD, 3D, menus and bus encryption are out of scope for now.
 - All ripping logic lives in the library; the CLI and the GUI only call it.
 - Output: Matroska, laid out like MakeMKV's files (log 10:22, 12:10); streams copied unchanged except where MakeMKV converts:
 	LPCM → little-endian `A_PCM/INT/LIT` in 1/30 s blocks; closed captions → `S_TEXT/UTF8`, and the CC data is removed from the video.
