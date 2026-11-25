@@ -837,6 +837,12 @@ Decision: no BD+ virtual machine for now; a disc without its table is ripped as 
 The first 400 MB of playlist 00501: 108 ffmpeg decode error lines without the table, 1 with it (630 patches written); that one is in the last 3 s, where the test rip was cut off. The first 66 s decode clean.
 Not yet done: a full-length rip.
 
+## 2026-11-25 14:20
+
+**Built:** BD+ tables can be read from `.zip` archives in the table folder.
+The owner's five table archives were `.7z`; four are LZMA2, which .NET cannot read, so with the owner's agreement they were re-packed as `.zip` (7-Zip; names and CRCs of all files checked identical, `.7z` files then removed) and `BdPlusTable.Find` now looks for a loose `<media key>….bin` first, then in the `.zip` files (newest name first) and copies the table out as a loose file for next time.
+Decision: no `.7z` library; zip only. Seven tests for tables (149 in all). Checked on the real disc: the table was found inside the zips and was byte-identical to the one extracted by hand.
+
 ## 2026-11-30 07:57
 **Marked the CSS tables as original or derived** in `src/LunaDR.Core/Css/CssTables.cs` (owner's request), after checking every entry against formulas:
 - Original constants (no simple formula; not linear, affine or a bit reversal): Tab1, CryptTab0..CryptTab3.

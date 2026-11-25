@@ -50,13 +50,30 @@ public sealed class BdPlusTable {
 	}
 
 	/// <summary>The table file for a media key: the file in the search folders whose name starts with the key's 32 hex digits and ends with .bin; null if none.</summary>
-	public static string? Find(byte[] mediaKey) {
+	public static string? Find(byte[] mediaKey) => Find(mediaKey, SearchFolders());
+
+	/// <summary>
+	/// In each folder: a loose table file first; failing that, the .zip archives of tables (newest name first, as later updates come later),
+	/// from which the table is copied into the folder as a loose file, so that later rips find it at once.
+	/// </summary>
+	public static string? Find(byte[] mediaKey, IEnumerable<string> folders) {
 		string hex = Convert.ToHexString(mediaKey);
-		foreach (var folder in SearchFolders()) {
+		bool Matches(string name) => name.StartsWith(hex, StringComparison.OrdinalIgnoreCase) && name.EndsWith(".bin", StringComparison.OrdinalIgnoreCase);
+		foreach (var folder in folders) {
 			if (!Directory.Exists(folder)) continue;
 			foreach (var file in Directory.EnumerateFiles(folder, "*.bin")) {
-				string name = System.IO.Path.GetFileName(file);
-				if (name.StartsWith(hex, StringComparison.OrdinalIgnoreCase)) return file;
+				if (Matches(System.IO.Path.GetFileName(file))) return file;
+			}
+			foreach (var zip in Directory.EnumerateFiles(folder, "*.zip").OrderByDescending(System.IO.Path.GetFileName, StringComparer.OrdinalIgnoreCase)) {
+				try {
+					using var archive = System.IO.Compression.ZipFile.OpenRead(zip);
+					if (archive.Entries.FirstOrDefault(e => Matches(e.Name)) is not { } entry) continue;
+					string target = System.IO.Path.Combine(folder, entry.Name);
+					System.IO.Compression.ZipFileExtensions.ExtractToFile(entry, target, overwrite: true);
+					return target;
+				} catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException) {
+					// an archive that can't be read or a folder that can't be written to: go on with the next
+				}
 			}
 		}
 		return null;

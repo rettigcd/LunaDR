@@ -116,6 +116,28 @@ public class BdPlusTableTests {
 	}
 
 	[Fact]
+	public void ATableInAZipArchive_IsCopiedOutAsALooseFile() {
+		string folder = Path.Combine(Path.GetTempPath(), "bdplus-zip-" + Guid.NewGuid().ToString("N"));
+		Directory.CreateDirectory(folder);
+		try {
+			byte[] key = Convert.FromHexString("0123456789ABCDEF0123456789ABCDEF");
+			using (var zip = System.IO.Compression.ZipFile.Open(Path.Combine(folder, "2020_update.zip"), System.IO.Compression.ZipArchiveMode.Create)) {
+				foreach (var (name, data) in new[] { ("FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF_OTHER.bin", new byte[] { 1, 2 }), ("0123456789abcdef0123456789abcdef_SOME_DISC.bin", FullTable()) }) {
+					using var s = zip.CreateEntry(name).Open();
+					s.Write(data);
+				}
+			}
+			string? found = BdPlusTable.Find(key, [Path.Combine(folder, "missing"), folder]);
+			Assert.Equal(Path.Combine(folder, "0123456789abcdef0123456789abcdef_SOME_DISC.bin"), found);
+			Assert.NotNull(BdPlusTable.Load(found!).ForClip(1));
+			Assert.Equal(found, BdPlusTable.Find(key, [folder]));   // the second time it is a loose file
+			Assert.Null(BdPlusTable.Find(Convert.FromHexString("00000000000000000000000000000001"), [folder]));
+		} finally {
+			Directory.Delete(folder, true);
+		}
+	}
+
+	[Fact]
 	public void TheKeyFileLine_GivesTheMediaKey() {
 		var entry = KeyDb.ParseLine("0x" + new string('A', 40) + " = Some Disc | D | 2012-01-01 | M | 0x" + new string('1', 32) + " | V | 0x" + new string('2', 32))!;
 		Assert.Equal(Convert.FromHexString(new string('1', 32)), entry.MediaKey);
