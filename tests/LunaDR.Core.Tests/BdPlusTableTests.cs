@@ -138,6 +138,15 @@ public class BdPlusTableTests {
 	}
 
 	[Fact]
+	public void TheMessageForAMissingTable_SaysWhatToGetWhereToPutItAndWhereToFindIt() {
+		string note = BdPlusTable.HowToGetTable;
+		Assert.Contains("forum.doom9.org", note);
+		Assert.Contains(".7z", note);
+		Assert.Contains(".zip", note);
+		Assert.EndsWith(Path.Combine("bdplus", "convtab"), BdPlusTable.PreferredFolder);
+	}
+
+	[Fact]
 	public void TheKeyFileLine_GivesTheMediaKey() {
 		var entry = KeyDb.ParseLine("0x" + new string('A', 40) + " = Some Disc | D | 2012-01-01 | M | 0x" + new string('1', 32) + " | V | 0x" + new string('2', 32))!;
 		Assert.Equal(Convert.FromHexString(new string('1', 32)), entry.MediaKey);

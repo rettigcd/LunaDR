@@ -41,7 +41,7 @@ public static class Program {
 				"Supported: VC-1, H.264 and MPEG-2 video; AC3, E-AC3, DTS / DTS-HD, TrueHD (written as TrueHD plus its AC3 core; see --truehd-core) and LPCM audio;",
 				"PGS subtitles. An AACS-encrypted disc needs a key file in libaacs's KEYDB.cfg format, with the disc's entry, next to the program",
 				"or in %APPDATA%\\aacs\\ or %LOCALAPPDATA%\\aacs\\ (this program never downloads keys). UHD (AACS 2) is not supported.",
-				"A BD+ disc is repaired only with its conversion table (a <media key>*.bin file, or a .zip of tables, in %APPDATA%\\bdplus\\convtab; the media key is the \"M\" field of the disc's KEYDB.cfg line).",
+				"A BD+ disc is repaired only with its conversion table (a <media key>*.bin file, or a .zip of tables, in %APPDATA%\\bdplus\\convtab; the media key is the \"M\" field of the disc's KEYDB.cfg line). 'info' on the disc says whether its table was found and, if not, what to get and where to put it. Tables are shared in https://forum.doom9.org/showthread.php?p=1886086 (re-pack its .7z archives as .zip).",
 			],
 			[
 				"lunadr-cli mkv E: all C:\\Rips",
@@ -307,7 +307,7 @@ public static class Program {
 			string? keyFile = KeyDb.Find();
 			Console.WriteLine($"\nAACS-encrypted. Key file: {keyFile ?? "none found (needed to rip; see 'lunadr-cli help mkv')"}");
 		}
-		if (disc.HasBdPlus) Console.WriteLine("\n" + BdScanner.BdPlusNote);
+		if (disc.HasBdPlus) Console.WriteLine("\n" + BdPlusTable.Status(root));
 		return 0;
 	}
 

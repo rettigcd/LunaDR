@@ -119,9 +119,6 @@ public static class BdScanner {
 		return false;
 	}
 
-	/// <summary>The text that says a BD+ disc cannot be ripped cleanly (shown when the disc is scanned and again with the rip's warnings).</summary>
-	public const string BdPlusNote = "BD+ copy protection: LunaDR can repair it only with the disc's BD+ conversion table (a <media key>.bin file in %APPDATA%\\bdplus\\convtab, the media key coming from the \"M\" field of the disc's KEYDB.cfg line); without it the video will have artifacts (and some audio may be damaged) through the feature.";
-
 	private static BdTitle Describe(int number, Mpls mpls, Func<string, (long Bytes, long Ticks)> clip) {
 		long size = 0;
 		foreach (var item in mpls.Items) {

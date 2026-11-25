@@ -51,6 +51,27 @@ public sealed class BdPlusTable {
 		}
 	}
 
+	/// <summary>The folder LunaDR tells the owner to put tables in.</summary>
+	public static string PreferredFolder => System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "bdplus", "convtab");
+
+	/// <summary>Where tables come from (LunaDR never downloads them) and what to do with what was found there.</summary>
+	public const string HowToGetTable =
+		"WHERE TO GET IT: BD+ tables are shared by the BD+ community; the owner found archives of them in this Doom9 thread: " +
+		"https://forum.doom9.org/showthread.php?p=1886086 (the archives there are .7z: unpack them and re-pack the .bin files as .zip, " +
+		"or just copy the one .bin file, because LunaDR reads .bin and .zip but not .7z). LunaDR never downloads tables or keys.";
+
+	/// <summary>What happens to a BD+ disc ripped without its table (the first half of every BD+ message).</summary>
+	public const string WithoutTable = "Without the table the video will have artifacts (and some audio may be damaged) through the feature.";
+
+	/// <summary>
+	/// One line for the user about a BD+ disc: that its table is in use, or what is missing and how to fix that.
+	/// Used when the disc is scanned and when it is ripped.
+	/// </summary>
+	public static string Status(string root) {
+		var table = ForDisc(root, out string note);
+		return table is null ? "BD+ copy protection. " + WithoutTable + " " + note : note;
+	}
+
 	/// <summary>The table file for a media key: the file in the search folders whose name starts with the key's 32 hex digits and ends with .bin; null if none.</summary>
 	public static string? Find(byte[] mediaKey) => Find(mediaKey, SearchFolders());
 
@@ -88,18 +109,32 @@ public sealed class BdPlusTable {
 	public static BdPlusTable? ForDisc(string root, out string note) {
 		string ukf = System.IO.Path.Combine(root, "AACS", "Unit_Key_RO.inf");
 		if (!File.Exists(ukf)) {
-			note = "This disc has no AACS folder, so its BD+ table cannot be looked up.";
+			note = "This disc has no AACS folder, so its BD+ conversion table cannot be looked up.";
 			return null;
 		}
 		string discId = Convert.ToHexString(SHA1.HashData(File.ReadAllBytes(ukf)));
-		var entry = KeyDb.Find() is { } keyFile ? KeyDb.Lookup(keyFile, discId) : null;
+		string? keyFile = KeyDb.Find();
+		var entry = keyFile is not null ? KeyDb.Lookup(keyFile, discId) : null;
 		if (entry?.MediaKey is not { } mediaKey) {
-			note = $"No BD+ conversion table: the media key of this disc (disc ID {discId}) is not in the key file (the line's \"M\" field), so its table can't be looked up.";
+			string why = keyFile is null ? "No key file (KEYDB.cfg) was found"
+				: entry is null ? $"The key file {keyFile} has no line for this disc"
+				: $"The key file {keyFile} has a line for this disc but it has no media key";
+			note = $"BD+ conversion table needed, but it can't be looked up: {why}. " +
+				$"WHAT IS NEEDED: a KEYDB.cfg (libaacs format) whose line for this disc (disc ID {discId}) includes the media key, " +
+				"the \"M\" field: 0x" + discId + " = <title> | D | <date> | M | 0x<32 hex digits> | ... (not every key list carries the M field). " +
+				$"WHERE: in one of: {string.Join(", ", KeyDb.SearchPaths())}. " +
+				"With the media key known, the table itself is then also needed. " + HowToGetTable;
 			return null;
 		}
 		string? file = Find(mediaKey);
 		if (file is null) {
-			note = $"No BD+ conversion table found for this disc: put {Convert.ToHexString(mediaKey)}.bin in one of: {string.Join(", ", SearchFolders())}.";
+			string hex = Convert.ToHexString(mediaKey);
+			note = $"BD+ conversion table needed but not found. " +
+				$"WHAT IS NEEDED: the table of this disc, a file named {hex}.bin (the media key from the key file, 32 hex digits; " +
+				$"it may carry a title after the key, like {hex}_SOME_TITLE.bin), " +
+				"in the libbdplus table format (the .bin files of the BD+ table collections are in it). " +
+				$"A .zip archive that contains such files also works (LunaDR copies the file out of it on first use). " +
+				$"WHERE TO PUT IT: {PreferredFolder} (the other folders searched are {string.Join(", ", SearchFolders().Where(f => f != PreferredFolder))}). " + HowToGetTable;
 			return null;
 		}
 		try {

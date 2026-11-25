@@ -54,6 +54,28 @@ public class StreamTests {
 		Assert.Equal(512 * 1_000_000_000L / 48000, framer.FrameNs);
 	}
 
+	[Fact]
+	public void Dts_ES_CountsTheBackCenterChannelOfTheXChExtension() {
+		// Regression: Empire Strikes Back is DTS-ES 6.1; the 5.1 core header made LunaDR write 6 channels, "Surround 5.1".
+		const int frameBytes = 1006;
+		var header = new Bits(frameBytes)
+			.Put(0x7FFE8001, 32)
+			.Put(1, 1).Put(31, 5).Put(0, 1)
+			.Put(15, 7)
+			.Put(frameBytes - 1, 14)
+			.Put(9, 6)                        // AMODE 9: 5 channels
+			.Put(13, 4)
+			.Put(0, 5).Put(0, 1).Put(0, 1).Put(0, 1).Put(0, 1).Put(0, 1)
+			.Put(0, 3).Put(1, 1)              // EXT_AUDIO_ID 0 (XCh), EXT_AUDIO present
+			.Put(0, 1)
+			.Put(1, 2);                       // LFF: LFE present
+		var framer = new DtsFramer();
+		framer.Feed(header.Data, 0, firstAccessUnit: 1);
+		Assert.Single(framer.TakeReady());
+		Assert.Equal(7, framer.Channels);
+		Assert.Equal("Surround 6.1", TitleRipper.ChannelName(framer.Channels));
+	}
+
 	[Theory]
 	[InlineData(0x00108080u, "000000")]
 	[InlineData(0x00808080u, "828282")]   // regression: full-range conversion gave 808080

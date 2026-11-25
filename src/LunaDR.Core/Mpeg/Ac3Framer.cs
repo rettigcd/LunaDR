@@ -154,7 +154,9 @@ public sealed class DtsFramer(bool keepExtension = false) : AudioFramer {
 		SamplesPerFrame = (nblks + 1) * 32;
 		SampleRate = SampleRates[sfreq];
 		HasLfe = lff is 1 or 2;
-		Channels = amode switch { 0 => 1, 1 or 2 or 3 or 4 => 2, 5 or 6 => 3, 7 or 8 => 4, 9 => 5, 10 or 11 or 12 => 6, 13 => 7, _ => 8 } + (HasLfe ? 1 : 0);
+		// DTS-ES 6.1: the core is 5.1 and the XCh extension (EXT_AUDIO_ID 0, EXT_AUDIO set) adds the back-center channel.
+		bool xch = Bits(b, pos, 83, 1) == 1 && Bits(b, pos, 80, 3) == 0;
+		Channels = amode switch { 0 => 1, 1 or 2 or 3 or 4 => 2, 5 or 6 => 3, 7 or 8 => 4, 9 => 5, 10 or 11 or 12 => 6, 13 => 7, _ => 8 } + (HasLfe ? 1 : 0) + (xch ? 1 : 0);
 		int size = fsize + 1;
 		if (KeepExtension) {
 			// Extension substream header: sync (32 bits), user data (8), index (2), header size type (1), then header size and frame size (8+16 or 12+20 bits), each minus 1.

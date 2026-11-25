@@ -178,7 +178,7 @@ public sealed class BdTitleRipper {
 		int bdPlusPatches = 0;
 		if (BdScanner.HasBdPlus(_root)) {
 			bdPlus = BdPlusTable.ForDisc(_root, out string bdPlusNote);
-			warnings.Add(bdPlus is null ? bdPlusNote + " " + BdScanner.BdPlusNote : bdPlusNote);
+			warnings.Add(bdPlus is null ? "BD+ copy protection. " + BdPlusTable.WithoutTable + " " + bdPlusNote : bdPlusNote);
 		}
 		var plan = BuildPlan(options, warnings);
 

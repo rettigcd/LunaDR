@@ -850,6 +850,13 @@ The rip's warnings: the table was used, 100,006 patches were written into the st
 `ffmpeg -v error` over all video and audio of the whole file: 0 errors (it checks that the streams decode, not how the picture looks).
 Also: the CLI's `help mkv` no longer says BD+ discs are not supported; it says what table a BD+ disc needs.
 
+## 2026-11-25 16:10
+The owner reported no dialog in VLC (Stereo mode "Original") on the main audio track of the full Empire Strikes Back rip; dialog was audible in Stereo and Mono modes.
+Tests on 3-minute clips: the MKV header's channel count (6 or 7) made no difference; the DTS core alone, and the audio decoded to 7-channel FLAC, also had no dialog; the same audio folded to 5.1 FLAC had dialog.
+Conclusion: the disc's audio is really DTS-ES 6.1 (7 channels), and VLC's "Original" stereo mode loses the dialog of a 7-channel stream on the owner's setup; the file is the same as MakeMKV would write, so the audio is not re-encoded.
+Fix made for what was wrong in LunaDR: the DTS framer read only the core's 5.1 layout (AMODE 9 + LFE = 6) and missed the XCh extension flag (EXT_AUDIO_ID 0, EXT_AUDIO set) that adds the back-center channel, so the track was written as 6 channels, "Surround 5.1". It now counts 7 and names it "Surround 6.1". Test: `Dts_ES_CountsTheBackCenterChannelOfTheXChExtension`.
+The BD+ message was made actionable: `BdPlusTable.Status(root)` (used by the GUI status line, `lunadr-cli info` and the rip's warnings) says that the table is in use, or what is missing: a KEYDB.cfg line with the "M" media key (and where KEYDB.cfg goes), or the `<media key>.bin` table (name, format, `%APPDATA%\bdplus\convtab` as the folder, `.zip` archives also read), and where tables can be found (the Doom9 thread; its `.7z` archives must be re-packed as `.zip`). `BdScanner.BdPlusNote` was removed.
+
 ## 2026-11-30 07:57
 **Marked the CSS tables as original or derived** in `src/LunaDR.Core/Css/CssTables.cs` (owner's request), after checking every entry against formulas:
 - Original constants (no simple formula; not linear, affine or a bit reversal): Tab1, CryptTab0..CryptTab3.
