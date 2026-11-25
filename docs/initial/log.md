@@ -843,6 +843,13 @@ Not yet done: a full-length rip.
 The owner's five table archives were `.7z`; four are LZMA2, which .NET cannot read, so with the owner's agreement they were re-packed as `.zip` (7-Zip; names and CRCs of all files checked identical, `.7z` files then removed) and `BdPlusTable.Find` now looks for a loose `<media key>….bin` first, then in the `.zip` files (newest name first) and copies the table out as a loose file for next time.
 Decision: no `.7z` library; zip only. Seven tests for tables (149 in all). Checked on the real disc: the table was found inside the zips and was byte-identical to the one extracted by hand.
 
+## 2026-11-25 15:05
+
+**Full BD+ rip tested:** Empire Strikes Back, playlist 00800 (clips 00500 and 00501, 41.67 GB), ripped with the Release `lunadr-cli` to a scratch folder: 39.4 GB MKV in about 32 minutes.
+The rip's warnings: the table was used, 100,006 patches were written into the stream, and the table has no patches for clip 00500 (the 2:26 opening), which was ripped as it is.
+`ffmpeg -v error` over all video and audio of the whole file: 0 errors (it checks that the streams decode, not how the picture looks).
+Also: the CLI's `help mkv` no longer says BD+ discs are not supported; it says what table a BD+ disc needs.
+
 ## 2026-11-30 07:57
 **Marked the CSS tables as original or derived** in `src/LunaDR.Core/Css/CssTables.cs` (owner's request), after checking every entry against formulas:
 - Original constants (no simple formula; not linear, affine or a bit reversal): Tab1, CryptTab0..CryptTab3.

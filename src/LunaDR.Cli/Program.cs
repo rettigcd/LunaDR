@@ -40,7 +40,8 @@ public static class Program {
 				"Blu-ray: <titles> are playlist numbers as listed by 'info' (e.g. 0 or 0,8); files are named \"<Disc name> - playlist NNNNN.mkv\".",
 				"Supported: VC-1, H.264 and MPEG-2 video; AC3, E-AC3, DTS / DTS-HD, TrueHD (written as TrueHD plus its AC3 core; see --truehd-core) and LPCM audio;",
 				"PGS subtitles. An AACS-encrypted disc needs a key file in libaacs's KEYDB.cfg format, with the disc's entry, next to the program",
-				"or in %APPDATA%\\aacs\\ or %LOCALAPPDATA%\\aacs\\ (this program never downloads keys). UHD (AACS 2) and BD+ discs are not supported.",
+				"or in %APPDATA%\\aacs\\ or %LOCALAPPDATA%\\aacs\\ (this program never downloads keys). UHD (AACS 2) is not supported.",
+				"A BD+ disc is repaired only with its conversion table (a <media key>*.bin file, or a .zip of tables, in %APPDATA%\\bdplus\\convtab; the media key is the \"M\" field of the disc's KEYDB.cfg line).",
 			],
 			[
 				"lunadr-cli mkv E: all C:\\Rips",
