@@ -12,7 +12,7 @@ closed captions become a text subtitle track; chapters are kept.
 Rips from five test discs were compared with MakeMKV's rips of the same titles and matched: identical video and audio data, caption times within a few milliseconds.
 
 ## Requirements
-- Windows 11 (the command line is written to be portable; see [docs/current-plan.md](docs/current-plan.md), "Platform").
+- Windows 11 (the command line is written to be portable; see [docs/initial/current-plan.md](docs/initial/current-plan.md), "Platform").
 - The [.NET 10 SDK](https://dotnet.microsoft.com/download).
 - A DVD drive. CSS-protected discs are unlocked by the program itself.
 - For Blu-rays: a Blu-ray drive, and for AACS-encrypted discs a key file (see "Blu-ray" below).
@@ -80,7 +80,7 @@ The folder and the sound setting are remembered in `%APPDATA%\LunaDR\gui-setting
 | `src/LunaDR.Cli` | The command-line app. |
 | `src/LunaDR.Gui` | The Windows app (WPF). |
 | `src/DvdProbe` | A developer tool for investigating discs and comparing MKV files. |
-| `docs` | [current-plan.md](docs/current-plan.md) (status, design decisions, next steps) and [log.md](docs/log.md) (history). |
+| `docs` | [current-plan.md](docs/initial/current-plan.md) (status, design decisions, next steps) and [log.md](docs/initial/log.md) (history). |
 
 ## License
 GPL version 2 or later (full text in [LICENSE](LICENSE)), because the CSS code is ported from [libdvdcss](https://www.videolan.org/developers/libdvdcss.html).

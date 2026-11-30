@@ -18,13 +18,13 @@ running an installed MakeMKV (`makemkvcon`) to compare results, is allowed.
 	`[Obsolete]` and label it "old" in its help text. **Do not delete it**; the owner wants to see it.
 
 ## The two documents that drive development
-1. **[docs/current-plan.md](docs/current-plan.md)**: the live plan. Sections:
+1. **[docs/initial/current-plan.md](docs/initial/current-plan.md)**: the live plan. Sections:
 	- **Status**: where things stand right now.
 	- **Design decisions**: decisions currently in force (short; reasons are in the log).
 	- **Next steps**: ordered list of what to do next.
 	- **Open questions**: unresolved questions.
 	Keep it current: edit it in place, it is not a history.
-2. **[docs/log.md](docs/log.md)**: append-only history. Each entry starts with a timestamp
+2. **[docs/initial/log.md](docs/initial/log.md)**: append-only history. Each entry starts with a timestamp
 	(`## yyyy-MM-dd HH:mm`, local time) and records steps completed, questions answered and
 	decisions made, with their reasons. Never rewrite old entries; add new ones at the bottom.
 

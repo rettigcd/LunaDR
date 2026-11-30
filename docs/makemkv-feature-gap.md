@@ -2,7 +2,7 @@
 
 Reference for future features (written 2026-11-20).
 The list of MakeMKV features is from a summary the owner pasted; the status column describes LunaDR on that date.
-The live plan ([current-plan.md](current-plan.md)) says what is actually scheduled; this file is the wider list to choose from.
+The live plan ([current-plan.md](initial/current-plan.md)) says what is actually scheduled; this file is the wider list to choose from.
 
 Status: **Done**, **Partial**, **Missing**, **Out of scope** (decided not to do for now).
 

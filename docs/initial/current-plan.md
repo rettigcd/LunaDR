@@ -1,6 +1,6 @@
 # Current plan
 
-Process rules for this file are in [CLAUDE.md](../CLAUDE.md).
+Process rules for this file are in [CLAUDE.md](../../CLAUDE.md).
 This file describes the present state only; the history is in [log.md](log.md).
 
 ## Status
@@ -176,18 +176,18 @@ BR7 is done too: the whole movie (playlist 00000) decodes cleanly and the owner 
 **Out of scope for now:** UHD Blu-ray (AACS 2.0, HEVC), BD+ (needs a virtual machine for the disc's program), 3D (MVC), BD-J menus, bus encryption.
 
 ## Future (desirable, not scheduled)
-- **MakeMKV features we lack:** the full list, with status per feature and a suggested order, is in [makemkv-feature-gap.md](makemkv-feature-gap.md).
+- **MakeMKV features we lack:** the full list, with status per feature and a suggested order, is in [makemkv-feature-gap.md](../makemkv-feature-gap.md).
 - **Damaged discs: real test** (was G7.4; the owner has no damaged disc): rip a scratched or dirty DVD if one turns up.
 	G7 (retry, skip to the next VOBU, warnings) is built and tested with simulated bad sectors; Gypsy vol. 1 showed a drive returning corrupted data without an error, which no reader can detect.
 - **Audio not yet supported:** 20/24-bit LPCM and MPEG audio. Needs a disc with one of them to test (MPEG audio is most likely on PAL or home-made DVDs); the owner has none.
 - **Linux drive authentication** (`ICssDrive` via `ioctl` DVD_AUTH on /dev/sr0). Needs a Linux machine with a DVD drive to test; the owner has none.
 - GUI track options (audio/subtitle languages, captions, chapters), as the CLI has; not in the first GUI version.
-- Episode names from thetvdb.com (feasibility analysis done: [episode-matching-analysis.md](episode-matching-analysis.md); feasible, needs the owner's choice of data source and naming, see open questions): look up the series/season (e.g. from the volume label `DEAD_ZONE_S4_D1` → The Dead Zone, season 4, disc 1),
+- Episode names from thetvdb.com (feasibility analysis done: [episode-matching-analysis.md](../episode-matching-analysis.md); feasible, needs the owner's choice of data source and naming, see open questions): look up the series/season (e.g. from the volume label `DEAD_ZONE_S4_D1` → The Dead Zone, season 4, disc 1),
 	match the ripped titles to episodes (by order and running time), and name the output files with the episode titles.
 
 ## Open questions
 Deferred by the owner (answer later):
 - **MakeMKV evaluation** ("not now", 2026-11-19). MakeMKV's Blu-ray support asks to start a 30-day evaluation; starting it would give MakeMKV rips to compare with.
 	On 2026-11-24 `makemkvcon64` could not open the Return of the Jedi disc for that reason (it only offers the evaluation in the GUI), so the comparison was done with ffmpeg instead (see the log).
-- **Episode naming: data source.** TheTVDB (paid per-user subscription PIN, has DVD order), or free TVmaze/TMDB (aired order), or TheTVDB with a free fallback? See [episode-matching-analysis.md](episode-matching-analysis.md).
+- **Episode naming: data source.** TheTVDB (paid per-user subscription PIN, has DVD order), or free TVmaze/TMDB (aired order), or TheTVDB with a free fallback? See [episode-matching-analysis.md](../episode-matching-analysis.md).
 - **Episode naming: file names.** Plex-library style `sNNeMM - Episode name.mkv`, optionally in `Series (year)/Season N/` folders?

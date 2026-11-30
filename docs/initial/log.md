@@ -1,6 +1,6 @@
 # Log
 
-Append-only. Newest entries at the bottom. See [CLAUDE.md](../CLAUDE.md) for the rules.
+Append-only. Newest entries at the bottom. See [CLAUDE.md](../../CLAUDE.md) for the rules.
 
 ## 2026-11-18 09:16
 - **Started project.** Owner's request: a .NET app that rips movies and TV episodes from DVD,
@@ -628,7 +628,7 @@ Append-only. Newest entries at the bottom. See [CLAUDE.md](../CLAUDE.md) for the
 	Not fixed, and not a bug: if the drive really speeds up steadily, a time left based on the current speed still falls a little faster than the clock.
 
 ## 2026-11-20 02:05
-	The owner pasted a list of MakeMKV advanced features and asked which LunaDR lacks. Written up as [makemkv-feature-gap.md](makemkv-feature-gap.md) (done / partial / missing / out of scope per feature, with a proposed order) for later reference and future features.
+	The owner pasted a list of MakeMKV advanced features and asked which LunaDR lacks. Written up as [makemkv-feature-gap.md](../makemkv-feature-gap.md) (done / partial / missing / out of scope per feature, with a proposed order) for later reference and future features.
 
 ## 2026-11-21 16:46
 	Owner asked to finish the rename. Done: `RipDvd.slnx` -> `LunaDR.slnx`; projects and folders `RipDvd.Core/Cli/Gui/Core.Tests` -> `LunaDR.*`; namespaces, `InternalsVisibleTo`, project references, VS Code tasks/launch, README and CLAUDE.md updated (old entries in this log keep the old names).
@@ -823,3 +823,7 @@ Decision: BD+ stays out of scope (it needs an implementation of the BD+ virtual 
 - Original constants (no simple formula; not linear, affine or a bit reversal): Tab1, CryptTab0..CryptTab3.
 - Derived: Tab2[x] = x ^ (x >> 3) ^ (x >> 6); Tab3[i] = the 3 bits of i & 7 repeated to fill a byte; Tab4 = bit reversal; Tab5 = inverted bit reversal.
 Comments only; the tables are unchanged and still copied from libdvdcss, so the file stays on the GPL list.
+
+## 2026-11-30 08:11
+**Moved `current-plan.md` and `log.md` into `docs/initial/`** (owner's request).
+Updated the links to them in `CLAUDE.md`, `README.md` and `docs/makemkv-feature-gap.md`, and the relative links inside both files so they still resolve (in the log only the link paths changed, no entry text).
