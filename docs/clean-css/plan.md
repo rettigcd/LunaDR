@@ -64,6 +64,8 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 	Add a probe command that records one `Unlock` handshake with a real drive (every `ICssDrive` call and its bytes) to a file.
 	A scripted fake `ICssDrive` replays it in a spec test: `Unlock` must send exactly the recorded challenge responses and return the recorded bus key.
 	Record several drives if possible; the AGID retry path (no free AGID) needs its own recording or a scripted case.
+	Then check the recordings against the handshake order in `spec.md` (step 3, written before any recording existed):
+	if a real drive shows a detail the public sources left out, update the spec.
 5. **Review the hand-over package (owner).**
 	Check that nothing in it is copied or paraphrased from libdvdcss or css-auth.
 6. **Set up the clean repo.**

@@ -60,3 +60,6 @@ Reason: describing the masking, or shipping full tables, would carry libdvdcss's
 ## 2026-11-30 10:19
 - **Swapped steps 3 and 4** (owner's request): the prose spec is now step 3, the recorded drive exchange step 4.
 	The spec comes from public sources and does not depend on the recordings, and writing it first does not need a drive and disc.
+
+## 2026-11-30 10:20
+- Step 4 now ends with checking the recordings against the spec's handshake order, and updating `spec.md` if a real drive shows a detail the public sources left out (owner's request; needed because the spec is now written first).
