@@ -12,3 +12,27 @@ Append-only. Newest entries at the bottom. See [CLAUDE.md](../../CLAUDE.md) for 
 
 ## 2026-11-30 08:26
 - **New first step: find the original tables (Tab1, CryptTab0..3) in a non-GPL source.** Owner's decision: they want the tables from a source found in the wild if possible, not only from libdvdcss. The other steps moved down one (now 2..11). The open question on the tables now applies only if no such source is found.
+
+## 2026-11-30 09:47
+**Step done: searched for the original tables (Tab1, CryptTab0..3) outside libdvdcss.**
+Each downloaded file was scanned for each table's values in order (hex or decimal, any layout); every formula below was checked against all entries.
+- **Tab1** is found in many places, none clearly permissive:
+	the anonymous 1999 C code and DeCSS.c (no license stated), Derek Fawcus's css_descramble.c (GPL v2), VobDec (GPL),
+	Java, JavaScript, PHP and SML ports (no clear license), and Touretzky's plain-english.html (prose; all rights reserved by default).
+	**It needs no copying:** Charles M. Hannum's "A Mathematical Description of the CSS Cipher"
+	(https://www.cs.cmu.edu/~dst/DeCSS/Gallery/hannum-pal.html, no license stated) defines it as 8 logic equations (a "PAL"), which reproduce all 256 entries.
+- **CryptTab0..3:** the only copy found outside libdvdcss is Fawcus's css-auth (https://www.cs.cmu.edu/~dst/DeCSS/css-auth/, GPL v2),
+	which libdvdcss's CryptKey is based on. No permissive source was found (Touretzky's Gallery, web and GitHub searches).
+	**But the stored values are masked:** CryptKey only uses `T1^~T2`, `T2^T3` and `T0^T2`, plus `T2[0..31]` to mask two constants. Unmasked:
+	- `T0^T2`[x] = x ^ rotr(x, 1) (linear).
+	- `T1^~T2`: out0 = x0, out1 = x1, out2 = !(x0 & x1) ^ x2, out3 = (x0 | x1 | x2) ^ x3;
+		out4 = x4, out5 = x5, out6 = !(x4 | x5) ^ x6, out7 = out6 ^ x7.
+	- `T2^T3` is the same function with its input bits rewired (x3, x2, x7, x6, x1, x0, x5, x4 feed inputs 0..7).
+	- Secret ^ T2[0..4] = E2 A3 45 10 F4, published byte-reversed as "F4 10 45 A3 E2" at http://www.crypto-it.net/eng/symmetric/css.html (no license stated).
+	- Variants[v] ^ T2[v] puts the 5 bits of v at bit positions 0, 2, 4, 5, 7.
+	- CryptTab3's entries 256..287 are never used.
+- **Decision:** tables cross the wall as formulas, never as values (Tab1 cited to Hannum).
+- **Open question answered:** "If no non-GPL source is found, may the values come from libdvdcss?" No longer needed: no values cross.
+	It is replaced by a narrower one: whether the CryptTab formulas, worked out here from the GPL values, are clean enough to hand over.
+- Steps renumbered (old 2..11 are now 1..10).
+	`CssTables.cs` labels were not changed, because the owner has uncommitted edits in it.
