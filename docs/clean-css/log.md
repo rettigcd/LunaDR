@@ -241,3 +241,13 @@ css-lib at `6542e82`, 10 commits after `handover`. Verdict: **no sign of the GPL
 	return the wrong length (check `WindowsCssDrive`); `VariantByte`/`CryptKey` throw for out-of-range variant or key type;
 	`RecoverKey` returns the first key that fits, the GPL code the last (only differs if two keys fit, which ten known bytes make practically impossible).
 - Limit: this is an informed comparison by the dirty side, not legal proof; the strongest evidence is css-lib's history.
+
+## 2026-11-30 14:37
+**Timing comparison, GPL vs clean** (owner's request, before "Bring it back"). One throwaway benchmark (scratchpad) built twice, against LunaDR's current
+CSS code (already split into CssParts) and against a scratchpad clone of css-lib at `6542e82`; Release, fixed inputs, median of 5 to 7 runs, two rounds each.
+Output hash identical in all runs (2000 sectors descrambled, 20000 CryptKey calls, the 10 AttackPattern vectors).
+- Unscramble per sector: GPL 9.9 to 11.6 us, clean 6.3 to 7.4 us (about 1.6x faster; either is far above a DVD drive's ~22 MB/s).
+- CryptKey per call: GPL 0.84 to 1.25 us, clean 0.88 to 0.98 us (same within noise).
+- AttackPattern: finds key GPL 0.94 to 1.16 ms, clean 61 to 69 us (~15x); full search with no key GPL 1.0 to 1.3 ms, clean 102 to 118 us (~10x);
+	no pattern both under 0.1 us.
+- First call in a process (with JIT): clean about 1 ms more, once (its tables are built on first use).
