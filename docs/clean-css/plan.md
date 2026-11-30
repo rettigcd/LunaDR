@@ -15,7 +15,7 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 	A differential check gave identical output from the GPL code and the clean code on 1,000,000 `Unscramble` and 1,000,000 `CryptKey` inputs,
 	8,000 `AttackPattern` sectors (2,344 with a key) and 2,000 scripted `Unlock` sessions; the clean code is as fast or faster (log, 14:37).
 	Not yet checked on a real drive and disc (the owner has no drive now).
-- **The clean repo css-lib** is pushed and archived by the owner (no longer in `c:\Users\Christopher.Rettig\src\rettigcd\css-lib`):
+- **The clean repo css-lib** is archived at https://github.com/rettigcd/content-scramble/ (no longer local):
 	handed over at tag `handover` (`0487f03`), finished at `6542e82`. It holds the clean side's whole history, including its working notes (`docs/log.md`).
 - **The clean side's additions beyond the spec** (input checks: whole sectors, drive reply lengths, variant range) cannot be hit by LunaDR's callers.
 - Spec, spec tests, vectors (and the probe `cssvectors` that writes them) stay in the repo: [spec.md](spec.md), `tests/LunaDR.Css.SpecTests`.

@@ -283,3 +283,6 @@ Output hash identical in all runs (2000 sectors descrambled, 20000 CryptKey call
 ## 2026-11-30 16:53
 - **Archive css-lib: done** (owner): pushed to a remote and archived; the local folder is gone. Final commit `6542e82`, tag `handover` on `0487f03`.
 	The remote URL is still to be recorded here.
+
+## 2026-11-30 16:58
+- css-lib's remote URL (owner): https://github.com/rettigcd/content-scramble/
