@@ -184,7 +184,7 @@ Rollback rule: the package is committed but left untagged, and no clean-side wor
 Passes: tag the first commit `handover`. Fails: delete the repo, fix the package in LunaDR, and set it up again; nothing to undo on the clean side.
 
 ## 2026-11-30 13:28
-**Step done: set up the clean repo** at `c:\Users\Christopher.Rettig\srcettigcd\css-lib` (owner chose the sibling folder name `css-lib`; local only, no remote).
+**Step done: set up the clean repo** at `c:/Users/Christopher.Rettig/src/rettigcd/css-lib` (owner chose the sibling folder name `css-lib`; local only, no remote).
 - Made with `git init` (nothing from LunaDR's history); one commit `0487f03`, untagged until the owner's review passes.
 - Same layout and names as LunaDR (`src/LunaDR.Core`, `tests/LunaDR.Css.SpecTests`), so the tests run unchanged and the finished files copy back one for one.
 - Contents: the contract files and the spec tests with vectors, copied unchanged; `docs/spec.md` copied; new stubs for `Css`, `CssAuthentication` and
