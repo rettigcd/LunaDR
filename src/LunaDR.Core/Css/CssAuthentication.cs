@@ -22,18 +22,7 @@ using static LunaDR.Core.Css.CssTables;
 
 namespace LunaDR.Core.Css;
 
-/// <summary>The drive commands the handshake needs; implemented per operating system.</summary>
-public interface ICssDrive : IDisposable {
-	/// <summary>Starts an authentication session and returns its AGID.</summary>
-	int StartSession();
-	void EndSession(int agid);
-	void SendChallenge(int agid, ReadOnlySpan<byte> challenge);   // 10 bytes
-	byte[] ReadKey1(int agid);                                      // 5 bytes
-	byte[] ReadChallenge(int agid);                                 // 10 bytes
-	void SendKey2(int agid, ReadOnlySpan<byte> key);                // 5 bytes
-	byte[] ReadDiscKey(int agid);                                   // 2048 bytes (encrypted disc key block)
-}
-
+// ICssDrive is in the clean-room contract file ICssDrive.cs.
 public static class CssAuthentication {
 	/// <summary>
 	/// Runs the handshake and reads the disc key, which unlocks reading scrambled sectors.

@@ -22,28 +22,8 @@ using static LunaDR.Core.Css.CssTables;
 
 namespace LunaDR.Core.Css;
 
-/// <summary>A 5-byte CSS key (title key, disc key, ...).</summary>
-public readonly record struct CssKey(byte K0, byte K1, byte K2, byte K3, byte K4) {
-	public static readonly CssKey Zero = default;
-	public bool IsZero => (K0 | K1 | K2 | K3 | K4) == 0;
-	public byte this[int i] => i switch { 0 => K0, 1 => K1, 2 => K2, 3 => K3, 4 => K4, _ => throw new IndexOutOfRangeException() };
-	public override string ToString() => $"{K0:X2}:{K1:X2}:{K2:X2}:{K3:X2}:{K4:X2}";
-}
-
-public static class Css {
-	public const int SectorSize = 2048;
-
-	/// <summary>
-	/// True if the sector's PES packet is marked scrambled. System header (0xBB),
-	/// padding (0xBE) and private stream 2 / navigation (0xBF) packets never are.
-	/// </summary>
-	public static bool IsScrambled(ReadOnlySpan<byte> sector) {
-		if (sector[0] != 0 || sector[1] != 0 || sector[2] != 1 || sector[3] != 0xBA) return false;
-		byte streamId = sector[0x11];
-		if (streamId is 0xBB or 0xBE or 0xBF) return false;
-		return (sector[0x14] & 0x30) != 0;
-	}
-
+// CssKey, SectorSize and IsScrambled are in the clean-room contract files (CssKey.cs, Css.Sector.cs).
+public static partial class Css {
 	/// <summary>Descramble one sector in place with the title key. Clears the scrambling bits.</summary>
 	public static void Unscramble(CssKey key, Span<byte> sector) {
 		if ((sector[0x14] & 0x30) == 0) return;

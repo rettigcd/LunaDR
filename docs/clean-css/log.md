@@ -46,3 +46,13 @@ The plan's design decision now names them explicitly among the formulas that cro
 **Decision (owner):** the spec presents each table formula by its role, never by how it was found (no mention of the masked GPL tables),
 and no table values cross the wall, in the spec or the tests (tests use behavior vectors and single formula values). Added to step 5.
 Reason: describing the masking, or shipping full tables, would carry libdvdcss's layout across the wall.
+
+## 2026-11-30 10:07
+**Step done: separated the contract from the GPL files.**
+- New files, written from scratch with new doc comments (each starts with a note that it is part of the clean-room contract, not derived from libdvdcss):
+	`CssKey.cs`, `ICssDrive.cs`, and `Css.Sector.cs` (`Css.SectorSize`, `Css.IsScrambled`).
+- `Css` became a `static partial class`, so `Css.IsScrambled` and every caller stay unchanged; `Css.cs` and `CssAuthentication.cs` keep only the CSS logic.
+- Decision: `IsScrambled` moves out and goes to the clean side as finished code, not re-specified.
+	Reason: it only reads MPEG-2 header fields (pack start code, stream ID, PES_scrambling_control), which are MPEG facts, not CSS logic.
+- The owner's comment re-wrapping in the three CSS files was committed first, on its own.
+- Steps renumbered (old 2..10 are now 1..9).

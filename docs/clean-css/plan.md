@@ -7,8 +7,10 @@ Goal: replace the three GPL files ported from libdvdcss (`src/LunaDR.Core/Css/Cs
 with code written by a clean side that has never seen libdvdcss or those files, so LunaDR no longer has to be distributed under the GPL.
 
 ## Status
-- Nothing built yet. Work is on the `clean-css` branch.
-- The three GPL files are in use. There are no CSS tests yet (`tests/LunaDR.Core.Tests` has none).
+- Work is on the `clean-css` branch.
+- **The contract is in its own non-GPL files**, ready to hand over: `CssKey.cs`, `ICssDrive.cs`, and `Css.Sector.cs`
+	(`Css.SectorSize`, `Css.IsScrambled`; `Css` is a partial class so callers did not change). All written new, with new doc comments.
+- The three GPL files are in use and hold only the CSS logic. There are no CSS tests yet (`tests/LunaDR.Core.Tests` has none).
 - **No CSS table needs to cross the wall as copied data** (search done; details and sources in the log, 2026-11-30):
 	- Tab1 = Charles Hannum's published 8-gate "PAL" equations ("A Mathematical Description of the CSS Cipher", in Touretzky's Gallery); checked, all 256 entries.
 	- Tab2..Tab5: one-line formulas (already marked in `CssTables.cs`).
@@ -30,6 +32,8 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 - **The contract stays the same**, so nothing outside `src/LunaDR.Core/Css/` changes:
 	`CssKey`; `Css.SectorSize`, `Css.IsScrambled`, `Css.Unscramble`, `Css.AttackPattern`;
 	`ICssDrive`; `CssAuthentication.Unlock`, `CssAuthentication.CryptKey`.
+	`CssKey`, `ICssDrive`, `SectorSize` and `IsScrambled` are given to the clean side as finished code (MPEG and drive-command facts, no CSS logic);
+	it writes `Unscramble`, `AttackPattern`, `Unlock` and `CryptKey`.
 	Callers: `TitleKeyFinder`, `TitleSectorReader`, `WindowsCssDrive`, and the probe (`CssProbe`, `Program`).
 - **Tables cross the wall as formulas, never as values.**
 	Tab1 as Hannum's equations (cited); the rest as the formulas in Status, including the CryptTab formulas worked out here (owner's decision).
@@ -38,41 +42,38 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 	Not: libdvdcss, css-auth, the three files, LunaDR's git history, or web searches for libdvdcss.
 
 ## Next steps
-1. **Separate the contract from the GPL files (dirty side).**
-	Move `CssKey` and `ICssDrive` into their own files, and rewrite their doc comments from scratch, saying only what each member does.
-	`IsScrambled` reads MPEG header bits only; decide whether it moves out too or is re-specified (it is short).
-2. **Spec test project (dirty side).**
+1. **Spec test project (dirty side).**
 	Add `tests/LunaDR.Css.SpecTests`, which references only the contract, so it can be handed to the clean side on its own.
-3. **Known-answer vectors (dirty side).**
+2. **Known-answer vectors (dirty side).**
 	Generate them with the current code and store them as data files next to the spec tests:
 	- `CryptKey`: challenge → key for each key type (0, 1, 2) and each variant (0..31).
 	- `Unscramble`: (title key, scrambled sector) → plain sector, from several discs, plus sectors that must be left untouched (scrambling bits clear).
 	- `AttackPattern`: scrambled sector → title key, plus sectors where it must return null.
 	- `IsScrambled`: true/false cases (scrambled, clear, system header, padding, navigation packets).
 	Check each disc's vectors against something independent: the plain sectors are valid MPEG, and the title key is the one MakeMKV used.
-4. **Recorded drive exchange (dirty side).**
+3. **Recorded drive exchange (dirty side).**
 	Add a probe command that records one `Unlock` handshake with a real drive (every `ICssDrive` call and its bytes) to a file.
 	A scripted fake `ICssDrive` replays it in a spec test: `Unlock` must send exactly the recorded challenge responses and return the recorded bus key.
 	Record several drives if possible; the AGID retry path (no free AGID) needs its own recording or a scripted case.
-5. **Prose spec (dirty side).**
+4. **Prose spec (dirty side).**
 	Write `docs/clean-css/spec.md` from public sources (e.g. Frank Stevenson's 1999 "Cryptanalysis of Contents Scrambling System",
 	Hannum's "A Mathematical Description of the CSS Cipher"), citing them: the two LFSRs, how a key seeds them, how their outputs combine,
 	the substitution step, the known-plaintext key recovery, and the authentication handshake's message order.
 	Give every table as a formula (see Status). Describe behavior; do not paraphrase libdvdcss code.
 	- Present each formula by its role (e.g. "the authentication cipher's substitution function"), not by how it was found:
 		no mention of the masked GPL tables (`T1^~T2` and so on); that history stays in the log, on the dirty side.
-	- No table values anywhere in the hand-over, tests included: spec tests check behavior with the step 3 vectors,
+	- No table values anywhere in the hand-over, tests included: spec tests check behavior with the step 2 vectors,
 		plus small checks of single formula values (e.g. the linear function maps 0x01 to 0x81), never a full table.
-6. **Review the hand-over package (owner).**
+5. **Review the hand-over package (owner).**
 	Check that nothing in it is copied or paraphrased from libdvdcss or css-auth.
-7. **Set up the clean repo.**
+6. **Set up the clean repo.**
 	A new repository (not a branch: git history holds the GPL files) with the contract, stubs that throw `NotImplementedException`,
 	the spec tests (failing), the vectors, `spec.md` and the cited sources.
-8. **Implement (clean side).** Until all spec tests pass.
-9. **Bring it back (dirty side).**
+7. **Implement (clean side).** Until all spec tests pass.
+8. **Bring it back (dirty side).**
 	Replace the three files with the clean ones, run the spec tests and the full suite in LunaDR, rip a CSS disc end to end and compare with MakeMKV's output.
 	Remove the LICENSE NOTE blocks, and record in the log who the clean side was, what it received, and the clean repo's final commit.
-10. **License change (owner).** Update `LICENSE`, `README.md` and the initial plan's license line.
+9. **License change (owner).** Update `LICENSE`, `README.md` and the initial plan's license line.
 	Commits before the swap stay GPL.
 
 ## Open questions
