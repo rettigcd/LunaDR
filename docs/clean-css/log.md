@@ -211,3 +211,33 @@ that offset can be as late as 0x7C, so the guess can include scrambled bytes. Li
 Answer: literal, as the clean side already did. It is the known-good code's behavior, which the swap must keep; such guesses are almost always wrong,
 so the attack usually gives no key for very short patterns (harmless: TitleKeyFinder tries other sectors). An improvement would be a later, separate LunaDR change.
 `spec.md` section 3 now says so explicitly; this clarification goes to css-lib with the second drop (`handover-2`), not now.
+
+## 2026-11-30 14:31
+**Dirty-side review of the finished clean code** (owner's request; read-only: css-lib was only read, and its tests were run in a clone in the scratchpad).
+css-lib at `6542e82`, 10 commits after `handover`. Verdict: **no sign of the GPL code in it.**
+- **Hand-over files untouched:** since `handover`, only `docs/log.md` and the three stub files changed (contract, spec, tests and vectors unchanged).
+- **Tests:** all 296 pass, and each stage passes on its own.
+- **No copied data:** no table of any size in the source (no byte array over 10 entries); `Substitute` builds its 256 entries at first use from the
+	equations; no masked secret, no variant tables, no CryptTab-style pairs. The constants present are exactly the spec's: the authentication key
+	`E2 A3 45 10 F4`, the variant bit moves and XORs, and the three challenge orders.
+- **The challenge orders came from the search:** the log describes the search program (all 10! orderings per key type against the 64 vectors,
+	about 6 s) and its result, one order per key type; they equal LunaDR's, as expected for facts.
+- **Code shape differs from the GPL code where the spec left room:**
+	- Descrambling keystream follows Hannum's register form (`StepL`/`StepM`), not the GPL code's `t1`..`t6` state and its key-loading transform.
+	- **RecoverKey is a different algorithm:** for each of the 2^16 starting values of L it solves M from 40 output bits with a Gauss-Jordan
+		elimination over GF(2) (precomputed tables), where the GPL code steps M backwards byte by byte with a 256-way search. The log says the clean side
+		did not even read Stevenson's paper.
+	- Rounds run i = 0..4 upward; the GPL code runs them downward with a carried "term".
+- **Similar where the spec dictates it:** `GuessPlaintextStart`'s loop, `AuthKeystream`, and `Unlock`'s steps follow the spec closely, because the spec
+	is precise there (it was written from the known-good code's behavior); `Unlock`'s variant loop uses the same common idiom
+	(`for (v = 0; v < 32 && variant < 0; v++)`). Nothing beyond what the spec text gives.
+- **Process record:** one commit per stage (13:41 to 13:45, after reading from 13:27), each logged with how it was done and that tests passed first time;
+	the owner's answer to its question recorded; later commits for input checks (owner's /code-review there) and speed, each compared against
+	the earlier commit by a throwaway program and logged.
+- **Found in my own hand-over:** the three contract files (written on the dirty side) begin with "not derived from libdvdcss" and point to
+	`docs/clean-css/plan.md`, which does not exist in css-lib. Harmless, but reword at "Bring it back".
+- **To check at "Bring it back"** (behavior the clean side added beyond the spec, at the owner's request, or differences in edge cases):
+	`Unscramble` throws for a span shorter than 2048 bytes (callers must pass whole sectors); `Unlock` throws if `ReadKey1` or `ReadChallenge`
+	return the wrong length (check `WindowsCssDrive`); `VariantByte`/`CryptKey` throw for out-of-range variant or key type;
+	`RecoverKey` returns the first key that fits, the GPL code the last (only differs if two keys fit, which ten known bytes make practically impossible).
+- Limit: this is an informed comparison by the dirty side, not legal proof; the strongest evidence is css-lib's history.
