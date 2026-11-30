@@ -165,3 +165,15 @@ after the swap they become internal and their tests move to `LunaDR.Core.Tests` 
 but the clean repo's own history must be kept untouched, as the clean-room evidence. Added to "Set up the clean repo" (owner's request):
 start with `git init`; first commit = the hand-over package, tagged `handover`; keep every later commit including working notes, never rewrite;
 archive read-only after the swap. Bringing the code back needs only the files plus the clean repo's URL and final commit.
+
+## 2026-11-30 13:20
+**Decision (owner): start the clean side without waiting for a drive recording.** Question: can the clean side start without the drive data?
+Answer: yes; only `Unlock`'s success path uses it, and that can be tested now with a scripted drive.
+- New `HandshakeTests` (stage `5.Unlock`, 5 cases): a fake drive plays its side of a correct handshake from a script made with the current code
+	(variants 0, 13, 31: key 1 for the fixed host challenge, the drive's challenge, the expected key 2 and bus key, wire bytes reversed);
+	plus a key 1 that matches no variant (00 00 00 00 00, checked against all 32) and a drive that refuses key 2, both ending the session.
+	All 32 variants give different key 1 values for the host challenge, so the variant is always unique.
+	Checked by sending the host challenge unreversed in the current code: all three full handshakes failed; code restored.
+- Steps reordered: review, set up the clean repo, implement, then the recorded drive exchange (any time before "Bring it back"),
+	whose replay test and any spec correction go to the clean repo as a second drop tagged `handover-2`.
+- `spec.md` Build order gained stage `5.Unlock`. 296 spec tests pass.

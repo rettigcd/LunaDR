@@ -12,9 +12,10 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 	(`Css.SectorSize`, `Css.IsScrambled`; `Css` is a partial class so callers did not change). All written new, with new doc comments.
 - The three GPL files are in use and hold only the CSS logic.
 - **Spec tests:** `tests/LunaDR.Css.SpecTests` (in `LunaDR.slnx`, namespace `LunaDR.CssSpecTests`) uses only the public contract and is not given internals
-	(a test checks that). 291 tests, written Given / When / Then, each tagged with its build stage, no disc needed: `CssKey`, `IsScrambled`,
+	(a test checks that). 296 tests, written Given / When / Then, each tagged with its build stage, no disc needed: `CssKey`, `IsScrambled`,
 	what `Unscramble` visibly does (clear sectors untouched, first 128 bytes kept, scrambling bits cleared, output depends on key and seed bytes),
 	`Unlock`'s drive-error handling with a fake drive (refusal ends the session; no free AGID: end AGIDs 0..3 and retry),
+	`Unlock`'s full handshake against a scripted drive (`HandshakeTests`: 3 variants, a key 1 matching no variant, a refused key 2),
 	the parts (`PartTests`, spot values only), and the known-answer vectors below.
 - **The CSS code is split into parts:** `CssParts` (public, in `Css.cs` and `CssAuthentication.cs`): `Substitute`, `Keystream`, `GuessPlaintextStart`,
 	`RecoverKey`, `VariantByte`, `AuthKeystream`, `AuthF`/`AuthG`/`AuthH`, `AuthRound`, `CryptKeyFromShuffled`. The four functions are built from them;
@@ -61,7 +62,7 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 	`CssParts` (in the GPL files for now) holds each step of the spec as a public method with its own tests, so the clean side can build and check one
 	part at a time. Public only for the clean-room work: afterwards they become internal and their tests move to `LunaDR.Core.Tests` ("Bring it back").
 	The challenge shuffle is deliberately not a part: a test of it would reveal the orders the clean side has to find.
-- **Tests are staged.** Every spec test has a "Stage" trait (`0.Given` to `4.CryptKey`); `spec.md` "Build order" lists the stages and their tests.
+- **Tests are staged.** Every spec test has a "Stage" trait (`0.Given` to `5.Unlock`); `spec.md` "Build order" lists the stages and their tests.
 - **Spec tests are written Given / When / Then.**
 	Each test has three commented sections, each an English sentence followed by its code:
 	`// Given:` the precondition, `// When:` the action, `// Then:` the end state. Read alone, the comments state the behavior.
@@ -78,16 +79,9 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 	Not: libdvdcss, css-auth, the three files, LunaDR's git history, or web searches for libdvdcss.
 
 ## Next steps
-1. **Recorded drive exchange (dirty side).**
-	Add a probe command that records one `Unlock` handshake with a real drive (every `ICssDrive` call and its bytes) to a file.
-	A scripted fake `ICssDrive` replays it in a spec test: `Unlock` must send exactly the recorded challenge responses and return the recorded bus key.
-	Record several drives if possible. (The no-free-AGID retry is already covered by a scripted case.)
-	Then check the recordings against `spec.md` section 5 (written before any recording existed), in particular the wire byte order:
-	if a real drive shows a detail the public sources left out, update the spec.
-	The spec fixes the host challenge (`00 01 .. 09`), so a replay can require the exact bytes sent.
-2. **Review the hand-over package (owner).**
+1. **Review the hand-over package (owner).**
 	Check that nothing in it is copied or paraphrased from libdvdcss or css-auth.
-3. **Set up the clean repo.**
+2. **Set up the clean repo.**
 	A new repository (not a branch: git history holds the GPL files) with the contract, stubs that throw `NotImplementedException`
 	(the four functions and every `CssParts` part), the spec tests (failing), the vectors, `spec.md` and the cited sources.
 	Its history is the clean-room evidence, so:
@@ -96,7 +90,14 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 	- Keep every later commit, including the clean side's working notes (e.g. the order search and dead ends): no squash, rebase or force-push.
 	- After "Bring it back", archive the repo read-only; LunaDR's log records its URL and final commit, which is only useful while the repo exists.
 	LunaDR's own history stays as it is (commits before the swap stay GPL either way).
-4. **Implement (clean side).** Until all spec tests pass, stage by stage (`spec.md`, "Build order").
+3. **Implement (clean side).** Until all spec tests pass, stage by stage (`spec.md`, "Build order").
+4. **Recorded drive exchange (dirty side; needs a CSS disc in a drive; can happen any time before "Bring it back").**
+	Add a probe command that records one `Unlock` handshake with a real drive (every `ICssDrive` call and its bytes) to a file.
+	A spec test replays it, like the scripted handshakes of `HandshakeTests`: `Unlock` must send exactly the recorded bytes and return the recorded bus key.
+	Record several drives if possible.
+	Then check the recordings against `spec.md` section 5 (written before any recording existed), in particular the wire byte order:
+	if a real drive shows a detail the public sources left out, update the spec.
+	The recordings, their replay test and any spec correction go to the clean repo as a second, tagged drop (`handover-2`), recorded in this log.
 5. **Bring it back (dirty side).**
 	Replace the three files with the clean ones, run the spec tests and the full suite in LunaDR, rip a CSS disc end to end and compare with MakeMKV's output.
 	Remove the LICENSE NOTE blocks, and record in the log who the clean side was, what it received, and the clean repo's final commit.

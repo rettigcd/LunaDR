@@ -184,9 +184,10 @@ within a stage, build the parts first and the function last, in the order listed
 | `2.Unscramble` | `Substitute`, `Keystream`, then `Unscramble` | `Substitute_*`, `Keystream_*`, `Unscramble_*` (behavior), `Unscramble_GivesTheRecordedSector` (12 vectors) |
 | `3.AttackPattern` | `GuessPlaintextStart`, `RecoverKey`, then `AttackPattern` | `GuessPlaintextStart_*`, `RecoverKey_*`, `AttackPattern_GivesTheRecordedResult` (10 vectors) |
 | `4.CryptKey` | `VariantByte`, `AuthKeystream`, `AuthF`/`AuthG`/`AuthH`, `AuthRound`, `CryptKeyFromShuffled`; then search for the three orders (4.1); then `CryptKey` | `VariantByte_*`, `AuthKeystream_*`, `ByteFunctions_*`, `AuthRound_*`, `CryptKeyFromShuffled_*`, `CryptKey_KeyTypeMatchesAllItsVectors`, `CryptKey_GivesTheRecordedKey` (192 vectors) |
+| `5.Unlock` | the rest of `Unlock` (section 5, steps 2 to 7) | `HandshakeTests`: a full handshake for 3 variants against a scripted drive, then a key 1 that matches no variant, and a drive that refuses key 2 |
 
 Notes:
-- Stage 1 needs only enough of `Unlock` to handle the drive's refusals; its success path needs `CryptKey`, so finish `Unlock` after stage 4.
+- Stage 1 needs only enough of `Unlock` to handle the drive's refusals; its success path needs `CryptKey`, so it is finished in stage 5.
 - In stage 3, the four `AttackPattern` vectors that expect "none" also pass with a function that always returns null.
 	They only mean something once the six vectors that expect a key pass too.
 - In stage 4, search for the orders only once every part test passes: the search then finds exactly one order per key type.

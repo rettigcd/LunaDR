@@ -11,4 +11,5 @@ internal static class Stage {
 	public const string Unscramble = "2.Unscramble";
 	public const string AttackPattern = "3.AttackPattern";
 	public const string CryptKey = "4.CryptKey";
+	public const string Unlock = "5.Unlock";
 }
