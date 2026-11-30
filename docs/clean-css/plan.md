@@ -12,9 +12,12 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 	(`Css.SectorSize`, `Css.IsScrambled`; `Css` is a partial class so callers did not change). All written new, with new doc comments.
 - The three GPL files are in use and hold only the CSS logic.
 - **Spec tests:** `tests/LunaDR.Css.SpecTests` (in `LunaDR.slnx`, namespace `LunaDR.CssSpecTests`) uses only the public contract and is not given internals
-	(a test checks that). 21 tests, written Given / When / Then, no vectors or disc needed yet: `CssKey`, `IsScrambled`, what `Unscramble` visibly does
-	(clear sectors untouched, first 128 bytes kept, scrambling bits cleared, output depends on key and seed bytes), and `Unlock`'s drive-error handling
-	with a fake drive (refusal ends the session; no free AGID: end AGIDs 0..3 and retry).
+	(a test checks that). 226 tests, written Given / When / Then, no disc needed: `CssKey`, `IsScrambled`, what `Unscramble` visibly does
+	(clear sectors untouched, first 128 bytes kept, scrambling bits cleared, output depends on key and seed bytes), `Unlock`'s drive-error handling
+	with a fake drive (refusal ends the session; no free AGID: end AGIDs 0..3 and retry), and the known-answer vectors below.
+- **Known-answer vectors (in the repo):** `tests/LunaDR.Css.SpecTests/Vectors/`, written by probe `cssvectors` from the current code (same bytes every run).
+	`cryptkey.txt`: 192 vectors, all 3 key types × 32 variants × 2 challenges. `unscramble.txt`: 12 made-up packs (no disc data), various streams, keys and seeds.
+	One test case per vector. These only prove the clean code matches the current code; real-disc vectors (next step) add an outside check.
 - **No CSS table needs to cross the wall as copied data** (search done; details and sources in the log, 2026-11-30):
 	- Tab1 = Charles Hannum's published 8-gate "PAL" equations ("A Mathematical Description of the CSS Cipher", in Touretzky's Gallery); checked, all 256 entries.
 	- Tab2..Tab5: one-line formulas (already marked in `CssTables.cs`).
@@ -50,12 +53,11 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 	Not: libdvdcss, css-auth, the three files, LunaDR's git history, or web searches for libdvdcss.
 
 ## Next steps
-1. **Known-answer vectors (dirty side).**
-	Generate them with the current code and store them as data files in `tests/LunaDR.Css.SpecTests`, with tests that read them:
-	- `CryptKey`: challenge → key for each key type (0, 1, 2) and each variant (0..31).
+1. **Real-disc vectors (dirty side; needs a CSS disc in the drive).**
+	Add a probe command that captures scrambled sectors and their title key from a disc, into git-ignored `tests/data/css/<disc>/`
+	(real sectors are pieces of a movie, so they stay out of git; tests skip when the folder is missing, like the IFO tests):
 	- `Unscramble`: (title key, scrambled sector) → plain sector, from several discs.
 	- `AttackPattern`: scrambled sector → title key, plus sectors where it must return null.
-	(`IsScrambled` and sectors left untouched are already covered by synthetic sectors.)
 	Check each disc's vectors against something independent: the plain sectors are valid MPEG, and the title key is the one MakeMKV used.
 2. **Prose spec (dirty side).**
 	Write `docs/clean-css/spec.md` from public sources (e.g. Frank Stevenson's 1999 "Cryptanalysis of Contents Scrambling System",

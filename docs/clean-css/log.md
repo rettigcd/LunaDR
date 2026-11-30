@@ -83,3 +83,14 @@ The existing spec tests were rewritten that way; `CssKey_ZeroAndToString` was sp
 **Decision (owner): Given / When / Then refinements.** Each keyword is followed by a colon (`// Given: ...`), and each further precondition or check
 gets its own `// And:` line right above the code it describes, in place of one long Then sentence covering several assertions.
 Reason: keeps each English statement next to the code that implements it. All spec tests updated.
+
+## 2026-11-30 10:40
+**Step partly done: known-answer vectors that need no disc.**
+- New probe command `cssvectors` (`src/DvdProbe/CssVectorsProbe.cs`) runs the current code on fixed inputs from its own fixed generator,
+	so the files are byte-identical every run (checked), and writes them to `tests/LunaDR.Css.SpecTests/Vectors/`:
+	`cryptkey.txt`, 192 vectors (3 key types × 32 variants × 2 challenges); `unscramble.txt`, 12 made-up packs (video, audio and private stream 1;
+	scrambling values 1..3; all-zero, all-FF and random keys). Each file starts with comment lines describing its format.
+- `KnownAnswerTests` (Given / When / Then) runs one test case per vector, plus a check that every key type and variant is covered. 226 spec tests pass.
+	Checked that a corrupted recorded byte fails exactly that vector's test case.
+- Limit: these vectors only prove the clean code matches the current code. Some outside evidence exists for CryptKey key types 0 and 1:
+	the current code unlocks real drives. The real-disc vectors stay in step 1; `tests/data/css/` is now git-ignored for them.

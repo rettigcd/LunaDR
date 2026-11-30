@@ -27,4 +27,8 @@
 		<Using Include="LunaDR.Core.Css" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<None Include="Vectors/*.txt" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+
 </Project>
