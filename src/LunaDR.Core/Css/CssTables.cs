@@ -14,11 +14,20 @@
 //
 // Tab1 is the cipher's substitution table; Tab2..Tab5 drive the keystream LFSRs.
 // CryptTab0..CryptTab3 (p_crypt_tab0..3) are used by the drive-authentication key function (CssAuthentication.CryptKey).
+//
+// Which tables are original constants and which are derived (each table's summary says the same):
+//   ORIGINAL (reverse-engineered constants with no simple formula; not linear, affine or a bit reversal):
+//     Tab1, CryptTab0, CryptTab1, CryptTab2, CryptTab3
+//   DERIVED (each value follows from a one-line formula; checked against every entry):
+//     Tab2[x] = x ^ (x >> 3) ^ (x >> 6)
+//     Tab3[i] = v << 5 | v << 2 | v >> 1, where v = i & 7 (the 3 bits repeated; all 512 entries repeat every 8)
+//     Tab4[x] = x with its 8 bits reversed
+//     Tab5[x] = ~Tab4[x] (bit reversal, then inverted)
 
 namespace LunaDR.Core.Css;
 
 internal static class CssTables {
-	/// <summary>libdvdcss p_css_tab1 (256 entries).</summary>
+	/// <summary>libdvdcss p_css_tab1 (256 entries). ORIGINAL: the cipher's substitution table (a permutation with no simple formula).</summary>
 	public static ReadOnlySpan<byte> Tab1 => [
 		0x33, 0x73, 0x3b, 0x26, 0x63, 0x23, 0x6b, 0x76,
 		0x3e, 0x7e, 0x36, 0x2b, 0x6e, 0x2e, 0x66, 0x7b,
@@ -54,7 +63,7 @@ internal static class CssTables {
 		0xba, 0xfa, 0xb2, 0xaf, 0xea, 0xaa, 0xe2, 0xff
 	];
 
-	/// <summary>libdvdcss p_css_tab2 (256 entries).</summary>
+	/// <summary>libdvdcss p_css_tab2 (256 entries). DERIVED: Tab2[x] = x ^ (x &gt;&gt; 3) ^ (x &gt;&gt; 6).</summary>
 	public static ReadOnlySpan<byte> Tab2 => [
 		0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07,
 		0x09, 0x08, 0x0b, 0x0a, 0x0d, 0x0c, 0x0f, 0x0e,
@@ -90,7 +99,10 @@ internal static class CssTables {
 		0xe4, 0xe5, 0xe6, 0xe7, 0xe0, 0xe1, 0xe2, 0xe3
 	];
 
-	/// <summary>libdvdcss p_css_tab3 (512 entries).</summary>
+	/// <summary>
+	/// libdvdcss p_css_tab3 (512 entries). DERIVED: the low 3 bits of the index repeated to fill a byte.
+	/// Tab3[i] = v &lt;&lt; 5 | v &lt;&lt; 2 | v &gt;&gt; 1, where v = i &amp; 7; the 8 values repeat through all 512 entries.
+	/// </summary>
 	public static ReadOnlySpan<byte> Tab3 => [
 		0x00, 0x24, 0x49, 0x6d, 0x92, 0xb6, 0xdb, 0xff,
 		0x00, 0x24, 0x49, 0x6d, 0x92, 0xb6, 0xdb, 0xff,
@@ -158,7 +170,7 @@ internal static class CssTables {
 		0x00, 0x24, 0x49, 0x6d, 0x92, 0xb6, 0xdb, 0xff
 	];
 
-	/// <summary>libdvdcss p_css_tab4 (256 entries).</summary>
+	/// <summary>libdvdcss p_css_tab4 (256 entries). DERIVED: Tab4[x] = x with its 8 bits reversed.</summary>
 	public static ReadOnlySpan<byte> Tab4 => [
 		0x00, 0x80, 0x40, 0xc0, 0x20, 0xa0, 0x60, 0xe0,
 		0x10, 0x90, 0x50, 0xd0, 0x30, 0xb0, 0x70, 0xf0,
@@ -194,7 +206,7 @@ internal static class CssTables {
 		0x1f, 0x9f, 0x5f, 0xdf, 0x3f, 0xbf, 0x7f, 0xff
 	];
 
-	/// <summary>libdvdcss p_css_tab5 (256 entries).</summary>
+	/// <summary>libdvdcss p_css_tab5 (256 entries). DERIVED: Tab5[x] = ~Tab4[x] (bits reversed, then inverted).</summary>
 	public static ReadOnlySpan<byte> Tab5 => [
 		0xff, 0x7f, 0xbf, 0x3f, 0xdf, 0x5f, 0x9f, 0x1f,
 		0xef, 0x6f, 0xaf, 0x2f, 0xcf, 0x4f, 0x8f, 0x0f,
@@ -230,7 +242,7 @@ internal static class CssTables {
 		0xe0, 0x60, 0xa0, 0x20, 0xc0, 0x40, 0x80, 0x00
 	];
 
-	/// <summary>libdvdcss p_crypt_tab0 (256 entries), used by the drive authentication key function.</summary>
+	/// <summary>libdvdcss p_crypt_tab0 (256 entries), used by the drive authentication key function. ORIGINAL: constants with no simple formula.</summary>
 	public static ReadOnlySpan<byte> CryptTab0 => [
 		0xB7, 0xF4, 0x82, 0x57, 0xDA, 0x4D, 0xDB, 0xE2,
 		0x2F, 0x52, 0x1A, 0xA8, 0x68, 0x5A, 0x8A, 0xFF,
@@ -266,7 +278,7 @@ internal static class CssTables {
 		0xAD, 0x94, 0x77, 0x04, 0x9A, 0x39, 0xCF, 0x7C
 	];
 
-	/// <summary>libdvdcss p_crypt_tab1 (256 entries), used by the drive authentication key function.</summary>
+	/// <summary>libdvdcss p_crypt_tab1 (256 entries), used by the drive authentication key function. ORIGINAL: constants with no simple formula.</summary>
 	public static ReadOnlySpan<byte> CryptTab1 => [
 		0x8C, 0x47, 0xB0, 0xE1, 0xEB, 0xFC, 0xEB, 0x56,
 		0x10, 0xE5, 0x2C, 0x1A, 0x5D, 0xEF, 0xBE, 0x4F,
@@ -302,7 +314,7 @@ internal static class CssTables {
 		0xAA, 0x1B, 0x79, 0x8E, 0x97, 0xB4, 0xC3, 0xF4
 	];
 
-	/// <summary>libdvdcss p_crypt_tab2 (256 entries), used by the drive authentication key function.</summary>
+	/// <summary>libdvdcss p_crypt_tab2 (256 entries), used by the drive authentication key function. ORIGINAL: constants with no simple formula.</summary>
 	public static ReadOnlySpan<byte> CryptTab2 => [
 		0xB7, 0x75, 0x81, 0xD5, 0xDC, 0xCA, 0xDE, 0x66,
 		0x23, 0xDF, 0x15, 0x26, 0x62, 0xD1, 0x83, 0x77,
@@ -338,7 +350,7 @@ internal static class CssTables {
 		0x29, 0x91, 0xF0, 0x02, 0x18, 0x3A, 0x4E, 0x7C
 	];
 
-	/// <summary>libdvdcss p_crypt_tab3 (288 entries), used by the drive authentication key function.</summary>
+	/// <summary>libdvdcss p_crypt_tab3 (288 entries), used by the drive authentication key function. ORIGINAL: constants with no simple formula.</summary>
 	public static ReadOnlySpan<byte> CryptTab3 => [
 		0x73, 0x51, 0x95, 0xE1, 0x12, 0xE4, 0xC0, 0x58,
 		0xEE, 0xF2, 0x08, 0x1B, 0xA9, 0xFA, 0x98, 0x4C,

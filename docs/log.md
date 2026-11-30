@@ -817,3 +817,9 @@ Instead ffmpeg (BtbN build, downloaded to the scratchpad; development check only
 **Built:** BD+ detection, `BdScanner.HasBdPlus` (BDSVM files starting with `BDSVM_CC`), shown in the GUI status line and `lunadr-cli info`, and added to the rip's warnings: "BD+ copy protection: LunaDR cannot remove it ...".
 Probe `bddecrypt`. Three tests (142 in all).
 Decision: BD+ stays out of scope (it needs an implementation of the BD+ virtual machine); the disc is reported instead of ripped silently.
+
+## 2026-11-30 07:57
+**Marked the CSS tables as original or derived** in `src/LunaDR.Core/Css/CssTables.cs` (owner's request), after checking every entry against formulas:
+- Original constants (no simple formula; not linear, affine or a bit reversal): Tab1, CryptTab0..CryptTab3.
+- Derived: Tab2[x] = x ^ (x >> 3) ^ (x >> 6); Tab3[i] = the 3 bits of i & 7 repeated to fill a byte; Tab4 = bit reversal; Tab5 = inverted bit reversal.
+Comments only; the tables are unchanged and still copied from libdvdcss, so the file stays on the GPL list.
