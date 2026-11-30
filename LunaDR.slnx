@@ -7,5 +7,6 @@
 	</Folder>
 	<Folder Name="/tests/">
 		<Project Path="tests/LunaDR.Core.Tests/LunaDR.Core.Tests.csproj" />
+		<Project Path="tests/LunaDR.Css.SpecTests/LunaDR.Css.SpecTests.csproj" />
 	</Folder>
 </Solution>

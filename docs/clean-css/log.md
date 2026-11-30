@@ -63,3 +63,13 @@ Reason: describing the masking, or shipping full tables, would carry libdvdcss's
 
 ## 2026-11-30 10:20
 - Step 4 now ends with checking the recordings against the spec's handshake order, and updating `spec.md` if a real drive shows a detail the public sources left out (owner's request; needed because the spec is now written first).
+
+## 2026-11-30 10:24
+**Step done: spec test project.** `tests/LunaDR.Css.SpecTests`, added to `LunaDR.slnx`; 20 tests, all pass against the current code.
+- Uses only the public contract; `LunaDR.Core` does not grant it internals, and a test checks that (so it cannot reach `CssTables`).
+- Covers what needs no vectors or disc: `CssKey`; `IsScrambled` on synthetic packs (scrambling bits, stream IDs 0xBB/0xBE/0xBF, missing pack header);
+	`Unscramble`'s visible effects (clear sector untouched, bytes 0..0x7F kept, scrambling bits cleared, output depends on key and on bytes 0x54..0x58);
+	`Unlock` with a fake drive (a refusal throws `IOException` and ends the session; with no free AGID it ends AGIDs 0..3 and retries).
+- Namespace is `LunaDR.CssSpecTests`: `LunaDR.Css.SpecTests` would create a namespace `LunaDR.Css` that hides the `Css` class.
+- Found while reading `Unlock` for the tests: the drive takes and returns challenges and keys byte-reversed. Added to the prose spec step, to be confirmed by recordings.
+- `IsScrambled` vectors dropped from the vectors step (covered by synthetic sectors); the AGID retry no longer needs its own recording. Steps renumbered (now 1..8).
