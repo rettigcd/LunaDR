@@ -487,5 +487,4 @@ reference/rips/
 # IFO files copied from the owner's discs for the unit tests (from commercial discs: not committed; tests skip when missing)
 tests/data/ifo/
 tests/data/bdmv/
-tests/data/css/
 

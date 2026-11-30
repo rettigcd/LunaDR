@@ -17,6 +17,12 @@ public class KnownAnswerTests {
 		return data;
 	}
 
+	public static TheoryData<string, string, string> AttackPatternVectors() {
+		var data = new TheoryData<string, string, string>();
+		foreach (var v in Vectors.Read("attackpattern.txt")) data.Add(string.Join(' ', v[2..]), v[0], v[1]);
+		return data;
+	}
+
 	[Theory]
 	[MemberData(nameof(CryptKeyVectors))]
 	public void CryptKey_GivesTheRecordedKey(int keyType, int variant, string challengeHex, string expectedKeyHex) {
@@ -58,5 +64,33 @@ public class KnownAnswerTests {
 
 		// Then: every byte of the sector is the one recorded.
 		Assert.Equal(expectedHex, Convert.ToHexString(sector));
+	}
+
+	[Theory]
+	[MemberData(nameof(AttackPatternVectors))]
+	public void AttackPattern_GivesTheRecordedResult(string note, string sectorHex, string expected) {
+		// Given: a made-up scrambled sector from the vector file, described by its note.
+		var sector = Convert.FromHexString(sectorHex);
+
+		// When: AttackPattern tries to recover the title key from it alone.
+		var found = Css.AttackPattern(sector);
+
+		// Then: the result is the recorded one: the key the sector was made with, or none when the sector gives the attack nothing to go on.
+		string result = found is { } k ? Convert.ToHexString([k.K0, k.K1, k.K2, k.K3, k.K4]) : "none";
+		Assert.True(expected == result, $"{note}: expected {expected}, got {result}");
+	}
+
+	[Fact]
+	public void AttackPattern_VectorsHaveBothOutcomes() {
+		// Given: the AttackPattern vector file.
+		var expected = Vectors.Read("attackpattern.txt").Select(v => v[1]).ToList();
+
+		// When: we count the vectors that expect a key and those that expect none.
+		int withKey = expected.Count(e => e != "none"), withNone = expected.Count(e => e == "none");
+
+		// Then: some vectors expect a key.
+		Assert.True(withKey > 0);
+		// And: some expect none.
+		Assert.True(withNone > 0);
 	}
 }

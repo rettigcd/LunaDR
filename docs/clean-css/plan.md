@@ -12,12 +12,13 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 	(`Css.SectorSize`, `Css.IsScrambled`; `Css` is a partial class so callers did not change). All written new, with new doc comments.
 - The three GPL files are in use and hold only the CSS logic.
 - **Spec tests:** `tests/LunaDR.Css.SpecTests` (in `LunaDR.slnx`, namespace `LunaDR.CssSpecTests`) uses only the public contract and is not given internals
-	(a test checks that). 226 tests, written Given / When / Then, no disc needed: `CssKey`, `IsScrambled`, what `Unscramble` visibly does
+	(a test checks that). 237 tests, written Given / When / Then, no disc needed: `CssKey`, `IsScrambled`, what `Unscramble` visibly does
 	(clear sectors untouched, first 128 bytes kept, scrambling bits cleared, output depends on key and seed bytes), `Unlock`'s drive-error handling
 	with a fake drive (refusal ends the session; no free AGID: end AGIDs 0..3 and retry), and the known-answer vectors below.
 - **Known-answer vectors (in the repo):** `tests/LunaDR.Css.SpecTests/Vectors/`, written by probe `cssvectors` from the current code (same bytes every run).
 	`cryptkey.txt`: 192 vectors, all 3 key types × 32 variants × 2 challenges. `unscramble.txt`: 12 made-up packs (no disc data), various streams, keys and seeds.
-	One test case per vector. These only prove the clean code matches the current code; real-disc vectors (next step) add an outside check.
+	`attackpattern.txt`: 10 made-up scrambled sectors, 6 where the attack recovers the key they were made with (periods 1 to 40),
+	4 where it must give none (no pattern, too few repeats, a pattern the plaintext does not continue). One test case per vector.
 - **No CSS table needs to cross the wall as copied data** (search done; details and sources in the log, 2026-11-30):
 	- Tab1 = Charles Hannum's published 8-gate "PAL" equations ("A Mathematical Description of the CSS Cipher", in Touretzky's Gallery); checked, all 256 entries.
 	- Tab2..Tab5: one-line formulas (already marked in `CssTables.cs`).
@@ -46,6 +47,9 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 	Each test has three commented sections, each an English sentence followed by its code:
 	`// Given:` the precondition, `// When:` the action, `// Then:` the end state. Read alone, the comments state the behavior.
 	Each further precondition or check gets its own `// And:` line, placed right above the code it describes (e.g. one per assertion).
+- **All vectors use made-up sectors; no disc data.**
+	The current code is known-correct CSS (it has descrambled many real discs), so vectors generated from it are trusted;
+	the real-disc check is the end-to-end rip in "Bring it back". This keeps movie data out of the repo and the hand-over.
 - **Tables cross the wall as formulas, never as values.**
 	Tab1 as Hannum's equations (cited); the rest as the formulas in Status, including the CryptTab formulas worked out here (owner's decision).
 - **What crosses the wall:** the contract (signatures plus rewritten doc comments), the prose spec, the spec tests and their vectors,
@@ -53,38 +57,32 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 	Not: libdvdcss, css-auth, the three files, LunaDR's git history, or web searches for libdvdcss.
 
 ## Next steps
-1. **Real-disc vectors (dirty side; needs a CSS disc in the drive).**
-	Add a probe command that captures scrambled sectors and their title key from a disc, into git-ignored `tests/data/css/<disc>/`
-	(real sectors are pieces of a movie, so they stay out of git; tests skip when the folder is missing, like the IFO tests):
-	- `Unscramble`: (title key, scrambled sector) → plain sector, from several discs.
-	- `AttackPattern`: scrambled sector → title key, plus sectors where it must return null.
-	Check each disc's vectors against something independent: the plain sectors are valid MPEG, and the title key is the one MakeMKV used.
-2. **Prose spec (dirty side).**
+1. **Prose spec (dirty side).**
 	Write `docs/clean-css/spec.md` from public sources (e.g. Frank Stevenson's 1999 "Cryptanalysis of Contents Scrambling System",
 	Hannum's "A Mathematical Description of the CSS Cipher"), citing them: the two LFSRs, how a key seeds them, how their outputs combine,
 	the substitution step, the known-plaintext key recovery, and the authentication handshake's message order.
 	Give every table as a formula (see Status). Describe behavior; do not paraphrase libdvdcss code.
-	- Include the wire byte order: the drive takes and returns challenges and keys with their bytes reversed (to be confirmed by the step 3 recordings).
+	- Include the wire byte order: the drive takes and returns challenges and keys with their bytes reversed (to be confirmed by the step 2 recordings).
 	- Present each formula by its role (e.g. "the authentication cipher's substitution function"), not by how it was found:
 		no mention of the masked GPL tables (`T1^~T2` and so on); that history stays in the log, on the dirty side.
-	- No table values anywhere in the hand-over, tests included: spec tests check behavior with the step 1 vectors,
+	- No table values anywhere in the hand-over, tests included: spec tests check behavior with the known-answer vectors,
 		plus small checks of single formula values (e.g. the linear function maps 0x01 to 0x81), never a full table.
-3. **Recorded drive exchange (dirty side).**
+2. **Recorded drive exchange (dirty side).**
 	Add a probe command that records one `Unlock` handshake with a real drive (every `ICssDrive` call and its bytes) to a file.
 	A scripted fake `ICssDrive` replays it in a spec test: `Unlock` must send exactly the recorded challenge responses and return the recorded bus key.
 	Record several drives if possible. (The no-free-AGID retry is already covered by a scripted case.)
-	Then check the recordings against the handshake order in `spec.md` (step 2, written before any recording existed):
+	Then check the recordings against the handshake order in `spec.md` (step 1, written before any recording existed):
 	if a real drive shows a detail the public sources left out, update the spec.
-4. **Review the hand-over package (owner).**
+3. **Review the hand-over package (owner).**
 	Check that nothing in it is copied or paraphrased from libdvdcss or css-auth.
-5. **Set up the clean repo.**
+4. **Set up the clean repo.**
 	A new repository (not a branch: git history holds the GPL files) with the contract, stubs that throw `NotImplementedException`,
 	the spec tests (failing), the vectors, `spec.md` and the cited sources.
-6. **Implement (clean side).** Until all spec tests pass.
-7. **Bring it back (dirty side).**
+5. **Implement (clean side).** Until all spec tests pass.
+6. **Bring it back (dirty side).**
 	Replace the three files with the clean ones, run the spec tests and the full suite in LunaDR, rip a CSS disc end to end and compare with MakeMKV's output.
 	Remove the LICENSE NOTE blocks, and record in the log who the clean side was, what it received, and the clean repo's final commit.
-8. **License change (owner).** Update `LICENSE`, `README.md` and the initial plan's license line.
+7. **License change (owner).** Update `LICENSE`, `README.md` and the initial plan's license line.
 	Commits before the swap stay GPL.
 
 ## Open questions

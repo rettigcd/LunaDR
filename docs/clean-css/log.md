@@ -94,3 +94,18 @@ Reason: keeps each English statement next to the code that implements it. All sp
 	Checked that a corrupted recorded byte fails exactly that vector's test case.
 - Limit: these vectors only prove the clean code matches the current code. Some outside evidence exists for CryptKey key types 0 and 1:
 	the current code unlocks real drives. The real-disc vectors stay in step 1; `tests/data/css/` is now git-ignored for them.
+
+## 2026-11-30 10:52
+**Step done: known-answer vectors.**
+- **Decision (owner): no real-disc vectors.** Question: why would the spec need a real disc? Answer: it does not. The owner knows the current code is real CSS
+	(it has descrambled many discs), so vectors generated from it are trusted, and the end-to-end rip in "Bring it back" is the real-disc check.
+	The planned capture into `tests/data/css/` was dropped, and its git-ignore line removed again.
+- `AttackPattern` vectors without a disc: probe `cssvectors` now also writes `attackpattern.txt`, 10 made-up scrambled sectors.
+	Each is made from a chosen plaintext and key using only the public `Css.Unscramble`: a byte's keystream depends only on the key, the seed bytes
+	0x54..0x58 and its position, so descrambling 256 copies (copy c holding c in every scrambled byte) shows which scrambled value gives each wanted byte.
+	The generator checks that each sector descrambles back to its plaintext, and that AttackPattern gives the intended outcome.
+	6 recover the key they were made with (0xFF stuffing, periods 2, 3, 7, 16, 40); 4 must give none (no pattern; period 16 with one repeat;
+	period 40 with exactly two repeats, one byte short; a period-5 pattern the plaintext does not continue).
+	Found along the way: the attack needs the pattern to cover at least two periods plus one byte before 0x80.
+- `cryptkey.txt` and `unscramble.txt` are unchanged (the new file is generated after them). 237 spec tests pass; a corrupted key fails its case with a named message.
+- Steps renumbered (now 1..7).

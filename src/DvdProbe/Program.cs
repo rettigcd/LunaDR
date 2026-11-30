@@ -54,11 +54,11 @@ public static class Commands {
 		return 0;
 	}
 
-	[ProbeCommand("cssvectors", "Write the clean-room CSS known-answer vectors (CryptKey, Unscramble on made-up sectors) by running the current code. Args: [output folder, default tests/LunaDR.Css.SpecTests/Vectors]")]
+	[ProbeCommand("cssvectors", "Write the clean-room CSS known-answer vectors (CryptKey; Unscramble and AttackPattern on made-up sectors) by running the current code. Args: [output folder, default tests/LunaDR.Css.SpecTests/Vectors]")]
 	public static int CssVectors(string[] args) {
 		string folder = args.Length > 0 ? args[0] : Path.Combine("tests", "LunaDR.Css.SpecTests", "Vectors");
 		CssVectorsProbe.Write(folder);
-		Console.WriteLine($"Wrote cryptkey.txt and unscramble.txt to {Path.GetFullPath(folder)}");
+		Console.WriteLine($"Wrote cryptkey.txt, unscramble.txt and attackpattern.txt to {Path.GetFullPath(folder)}");
 		return 0;
 	}
 
