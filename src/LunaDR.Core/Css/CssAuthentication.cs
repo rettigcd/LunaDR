@@ -1,4 +1,5 @@
-// CSS drive authentication: the challenge/response handshake that makes a DVD drive allow reading scrambled sectors.
+// CSS (Content Scrambling System) drive authentication:
+// the challenge/response handshake that makes a DVD drive allow reading scrambled sectors.
 //
 // ==== LICENSE NOTE: GPL v2 or later (ported from libdvdcss) ====
 // CryptKey and the handshake sequence are a C# port of libdvdcss src/css.c (CryptKey, GetBusKey),
