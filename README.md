@@ -83,7 +83,9 @@ The folder and the sound setting are remembered in `%APPDATA%\LunaDR\gui-setting
 | `docs` | [current-plan.md](docs/initial/current-plan.md) (status, design decisions, next steps) and [log.md](docs/initial/log.md) (history). |
 
 ## License
-GPL version 2 or later (full text in [LICENSE](LICENSE)), because the CSS code is ported from [libdvdcss](https://www.videolan.org/developers/libdvdcss.html).
-The ported files are `src/LunaDR.Core/Css/Css.cs`, `CssTables.cs` and `CssAuthentication.cs`; each begins with a LICENSE NOTE.
+GPL version 2 or later (full text in [LICENSE](LICENSE)), for now.
+The GPL was needed because the CSS code was ported from [libdvdcss](https://www.videolan.org/developers/libdvdcss.html).
+That port has been replaced by a clean-room implementation ([docs/clean-css/plan.md](docs/clean-css/plan.md)), so no file in the current tree is derived from libdvdcss;
+the license after the swap is still to be decided. Commits before the swap contain the port and stay GPL.
 
 Whether ripping a particular disc is legal where you live is for you to determine.

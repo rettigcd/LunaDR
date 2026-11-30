@@ -251,3 +251,31 @@ Output hash identical in all runs (2000 sectors descrambled, 20000 CryptKey call
 - AttackPattern: finds key GPL 0.94 to 1.16 ms, clean 61 to 69 us (~15x); full search with no key GPL 1.0 to 1.3 ms, clean 102 to 118 us (~10x);
 	no pattern both under 0.1 us.
 - First call in a process (with JIT): clean about 1 ms more, once (its tables are built on first use).
+
+## 2026-11-30 16:06
+**Bring it back: done** (owner: "proceed with bring it back", without a drive; the real-drive checks become a later step).
+- **Who and what:** the clean side was a fresh agent session started in `c:\Users\Christopher.Rettig\src\rettigcd\css-lib`, working only there.
+	It received the `handover` commit `0487f03` (contract files, stubs, `docs/spec.md`, the spec tests and vectors, `CLAUDE.md` with the wall rules)
+	and, through the owner, one answer (spec 3: the guess is taken literally) and the owner's review requests (input checks, speed).
+	Its final commit is `6542e82`; css-lib is local only, no remote.
+- **Differential check before the swap** (throwaway program, scratchpad): the GPL build made the inputs that need CSS to make
+	(8,000 AttackPattern sectors: 6,000 scrambled from plaintexts with a pattern of period 1 to 50, a quarter of them broken at 0x80, 2,000 random;
+	2,000 Unlock drive scripts: random variant or random key 1, random drive challenge, 1 in 10 refusing key 2, some with up to 5 failed StartSessions).
+	Each build then wrote every output: 1,000,000 Unscramble (random keys, 1 in 8 clear) and 1,000,000 CryptKey (random key type, variant, challenge)
+	as hashes per 10,000, one line per AttackPattern result (2,344 keys, 5,656 none) and per Unlock session (full drive traffic and result; 435 IOExceptions).
+	The two output files are identical, and LunaDR's own build after the swap gives the same file again.
+	So the clean `RecoverKey` returning the first fitting key (the GPL code the last) made no difference.
+- **Swap:** `Css.cs`, `CssAuthentication.cs`, `CssParts.cs` copied from css-lib `6542e82`; `CssTables.cs` deleted (with it, all LICENSE NOTE blocks).
+	The contract files were byte-identical in both repos. Changes after copying, comments only: new header lines on all six files (the clean files now
+	point to `docs/clean-css/spec.md` and css-lib; the contract files' header no longer says "part of the contract" as if still to be handed over),
+	and the two references to css-lib's `docs/log.md` say so.
+- **Callers vs the clean side's new input checks:** every `Unscramble` call passes a whole 2048-byte sector (`TitleSectorReader`, `TitleKeyFinder`, probes);
+	`WindowsCssDrive` always returns 5- and 10-byte replies; an IOException from `Unlock` is already caught by `TryUnlock`. Nothing to change.
+- **Parts internal:** `CssParts` is now `internal` (LunaDR.Core already grants internals to `LunaDR.Core.Tests`);
+	`PartTests` moved to `tests/LunaDR.Core.Tests/CssPartTests.cs` (class `CssPartTests`, stage traits removed, `Css.Css.` where the namespace hid the class).
+	The public interface is again what it was before the clean-room work. Tests: 180 passed / 13 skipped core, 245 spec (296 CSS tests as before).
+- **Docs:** README's license section and the initial plan's CSS and license decisions now say the port was replaced and the license is still GPL for now
+	(the change itself is the owner's step); `makemkv-feature-gap.md`'s CSS row; a note at the top of `spec.md`.
+- **Plan:** "Implement" and "Bring it back" removed. "Recorded drive exchange" became "Real-drive check" with the end-to-end rip:
+	the replay test now goes into LunaDR rather than to the finished clean side as `handover-2`, and the spec 3 clarification needs no drop (the clean side
+	already has it). Added "Archive css-lib (owner)".

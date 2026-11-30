@@ -1,4 +1,4 @@
-// Part of the clean-room CSS contract (docs/clean-css/plan.md): written new, not derived from libdvdcss.
+// Clean-room CSS (docs/clean-css/plan.md): part of the contract handed to the clean side; written new, not derived from libdvdcss.
 
 namespace LunaDR.Core.Css;
 

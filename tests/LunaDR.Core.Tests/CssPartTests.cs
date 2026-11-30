@@ -1,16 +1,17 @@
-namespace LunaDR.CssSpecTests;
+using LunaDR.Core.Css;
+
+namespace LunaDR.Core.Tests;
 
 /// <summary>
 /// Tests of the parts (CssParts) that Unscramble, AttackPattern and CryptKey are built from, so each part can be built and checked on its own.
 /// Byte functions are checked at a handful of inputs only (spot values), never over all 256.
 /// </summary>
-public class PartTests {
+public class CssPartTests {
 	private static byte[] Hex(string s) => Convert.FromHexString(s);
 
-	// ---- Stage 2: descrambling ----
+	// ---- descrambling ----
 
 	[Theory]
-	[Trait(Stage.Name, Stage.Unscramble)]
 	[InlineData(0x00, 0x33)]
 	[InlineData(0x01, 0x73)]
 	[InlineData(0x02, 0x3B)]
@@ -35,7 +36,6 @@ public class PartTests {
 	}
 
 	[Fact]
-	[Trait(Stage.Name, Stage.Unscramble)]
 	public void Substitute_IsAPermutation() {
 		// Given: all 256 byte values.
 		var all = Enumerable.Range(0, 256).Select(i => (byte)i);
@@ -48,7 +48,6 @@ public class PartTests {
 	}
 
 	[Theory]
-	[Trait(Stage.Name, Stage.Unscramble)]
 	[InlineData("0000000000", "0000000000", "FFB8D359DE1A436CBC904996803B31B7")]
 	[InlineData("F971034223", "EADE969CE3", "9820148078FF79680B4943C29DBE5187")]
 	public void Keystream_FirstBytes(string keyHex, string seedHex, string expectedHex) {
@@ -66,7 +65,6 @@ public class PartTests {
 	}
 
 	[Fact]
-	[Trait(Stage.Name, Stage.Unscramble)]
 	public void Keystream_LongerRunStartsTheSame() {
 		// Given: a key and seed bytes.
 		var key = new CssKey(1, 2, 3, 4, 5);
@@ -74,7 +72,7 @@ public class PartTests {
 
 		// When: 16 bytes and then a full sector's 1920 bytes are made.
 		var shortRun = new byte[16];
-		var fullRun = new byte[Css.SectorSize - 0x80];
+		var fullRun = new byte[Css.Css.SectorSize - 0x80];
 		CssParts.Keystream(key, seed, shortRun);
 		CssParts.Keystream(key, seed, fullRun);
 
@@ -82,21 +80,20 @@ public class PartTests {
 		Assert.Equal(shortRun, fullRun[..16]);
 	}
 
-	// ---- Stage 3: title-key recovery ----
+	// ---- title-key recovery ----
 
 	/// <summary>A sector whose clear part is 0x00 up to <paramref name="patternStart"/>, then <paramref name="pattern"/> repeated up to 0x7F.</summary>
 	private static byte[] ClearPart(int patternStart, string pattern) {
-		var s = new byte[Css.SectorSize];
+		var s = new byte[Css.Css.SectorSize];
 		var unit = Hex(pattern);
 		for (int i = patternStart; i < 0x80; i++) s[i] = unit[(i - patternStart) % unit.Length];
 		return s;
 	}
 
 	[Fact]
-	[Trait(Stage.Name, Stage.AttackPattern)]
 	public void GuessPlaintextStart_NoPattern_GivesNull() {
 		// Given: a sector whose clear bytes 0x00..0x7F are all different (byte i holds i).
-		var sector = new byte[Css.SectorSize];
+		var sector = new byte[Css.Css.SectorSize];
 		for (int i = 0; i < 0x80; i++) sector[i] = (byte)i;
 
 		// When: the pattern rule looks for a repeating pattern before 0x80.
@@ -107,7 +104,6 @@ public class PartTests {
 	}
 
 	[Fact]
-	[Trait(Stage.Name, Stage.AttackPattern)]
 	public void GuessPlaintextStart_Period2_UsesTheSmallestPeriod() {
 		// Given: a sector whose bytes 0x60..0x7F repeat AB CD (period 2, but equally period 4, 6, ...), with zeros before.
 		var sector = ClearPart(0x60, "ABCD");
@@ -121,7 +117,6 @@ public class PartTests {
 	}
 
 	[Fact]
-	[Trait(Stage.Name, Stage.AttackPattern)]
 	public void GuessPlaintextStart_TwoPeriodsPlusOneByte_IsEnough() {
 		// Given: a sector whose last 7 clear bytes (0x79..0x7F) are AA BB CC AA BB CC AA: period 3, two periods plus one byte, with zeros before.
 		var sector = ClearPart(0x79, "AABBCC");
@@ -134,7 +129,6 @@ public class PartTests {
 	}
 
 	[Fact]
-	[Trait(Stage.Name, Stage.AttackPattern)]
 	public void GuessPlaintextStart_ExactlyTwoPeriods_GivesNull() {
 		// Given: a sector whose last 6 clear bytes (0x7A..0x7F) are AA BB CC AA BB CC: exactly two periods of 3, with zeros before.
 		var sector = ClearPart(0x7A, "AABBCC");
@@ -157,7 +151,6 @@ public class PartTests {
 	}
 
 	[Fact]
-	[Trait(Stage.Name, Stage.AttackPattern)]
 	public void RecoverKey_FromTenKnownBytes() {
 		// Given: a key, seed bytes, 10 plaintext bytes, and the 10 scrambled bytes they become with that key and seed.
 		var key = new CssKey(0x12, 0x34, 0x56, 0x78, 0x9A);
@@ -173,7 +166,6 @@ public class PartTests {
 	}
 
 	[Fact]
-	[Trait(Stage.Name, Stage.AttackPattern)]
 	public void RecoverKey_WrongPlaintext_GivesNull() {
 		// Given: 10 scrambled bytes made from one plaintext, and a different plaintext guess.
 		var key = new CssKey(0x12, 0x34, 0x56, 0x78, 0x9A);
@@ -188,10 +180,9 @@ public class PartTests {
 		Assert.Null(found);
 	}
 
-	// ---- Stage 4: the authentication cipher ----
+	// ---- the authentication cipher ----
 
 	[Theory]
-	[Trait(Stage.Name, Stage.CryptKey)]
 	[InlineData(0, 0, 0x00)]
 	[InlineData(0, 1, 0x01)]
 	[InlineData(0, 31, 0xB5)]
@@ -211,7 +202,6 @@ public class PartTests {
 	}
 
 	[Theory]
-	[Trait(Stage.Name, Stage.CryptKey)]
 	[InlineData("0000000000", "2C844098EFF5DD50C43FCBB03C3503B9700B40BF544832C7CEC8E32C5166")]
 	[InlineData("00AEEEC060", "3005C6DED683CFC15832D23BDD0E89BB6F938C9A828AE6416C7B182BFC14")]
 	public void AuthKeystream_ThirtyBytes(string seedHex, string expectedHex) {
@@ -227,7 +217,6 @@ public class PartTests {
 	}
 
 	[Theory]
-	[Trait(Stage.Name, Stage.CryptKey)]
 	[InlineData(0x00, 0xC4, 0xC4, 0x00)]
 	[InlineData(0x01, 0xCD, 0x24, 0x81)]
 	[InlineData(0x02, 0xCE, 0x14, 0x03)]
@@ -256,7 +245,6 @@ public class PartTests {
 	}
 
 	[Theory]
-	[Trait(Stage.Name, Stage.CryptKey)]
 	[InlineData("A237F3A8F2", "AD311F048E", 0xFC, false, true, "4AADE7B181")]
 	[InlineData("2E2A5A88A0", "61D437B56C", 0x97, true, true, "53E4B147B2")]
 	[InlineData("40E4FCCFAD", "DD29746067", 0xDA, false, false, "D14955CE43")]
@@ -274,7 +262,6 @@ public class PartTests {
 	}
 
 	[Theory]
-	[Trait(Stage.Name, Stage.CryptKey)]
 	[InlineData(0, 5, "3F12CD727AF319C751FE", "14B33E7982")]
 	[InlineData(1, 12, "B426BBB43C13439FD9B6", "97ECEA9AD6")]
 	[InlineData(2, 27, "0AF40BF60FAC22FF54F6", "2C44965847")]

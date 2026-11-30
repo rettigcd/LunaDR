@@ -7,6 +7,9 @@ Those four functions are built from smaller parts, the public methods of `CssPar
 so every part can be built and checked on its own before the functions are put together. (The parts are public only for this; they become internal later.)
 An implementation is complete when every spec test passes. Build it in the order of the last section, "Build order".
 
+> Note (after the clean-room work): `CssParts` is now internal, and its tests (`PartTests`) moved to `tests/LunaDR.Core.Tests/CssPartTests.cs`
+> without their stage traits. Otherwise this spec is as it was handed over (plus the section 3 clarification).
+
 ## Sources
 - [H] Charles M. Hannum, "A Mathematical Description of the CSS Cipher", https://www.cs.cmu.edu/~dst/DeCSS/Gallery/hannum-pal.html
 - [S] Frank A. Stevenson, "Cryptanalysis of Contents Scrambling System" (1999), https://www.cs.cmu.edu/~dst/DeCSS/FrankStevenson/analysis.html
