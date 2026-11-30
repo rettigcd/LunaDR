@@ -204,3 +204,10 @@ Passes: tag the first commit `handover`. Fails: delete the repo, fix the package
 **Open question answered:** "Who is the clean side?" Owner's answer: a fresh agent session, started in `css-lib`.
 Trade-off noted when the question was raised: easy, but weaker evidence than a person who never read libdvdcss, since libdvdcss is almost certainly
 in model training data. `css-lib/CLAUDE.md` forbids using remembered implementations; the session's commits and `docs/log.md` are the record.
+
+## 2026-11-30 13:52
+**Clean side question answered** (asked in css-lib's log, relayed by the owner): spec 3 says the guessed plaintext is the 10 bytes at 0x80 - (R/p)*p;
+that offset can be as late as 0x7C, so the guess can include scrambled bytes. Literal, or keep repeating the pattern past 0x7F?
+Answer: literal, as the clean side already did. It is the known-good code's behavior, which the swap must keep; such guesses are almost always wrong,
+so the attack usually gives no key for very short patterns (harmless: TitleKeyFinder tries other sectors). An improvement would be a later, separate LunaDR change.
+`spec.md` section 3 now says so explicitly; this clarification goes to css-lib with the second drop (`handover-2`), not now.

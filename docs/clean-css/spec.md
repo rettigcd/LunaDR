@@ -69,6 +69,8 @@ If no such j exists, R(p) = 0. (The byte at `0x7F − p` itself is not compared.
 - Try every period p = 2..47 and take the largest R(p); on a tie, the smallest p. Call them R and p.
 - If R ≤ 3, or R / p < 2 (integer division), return null.
 - The guessed plaintext of bytes `0x80..0x89` is the 10 bytes starting at offset `0x80 − (R / p)·p` (integer division).
+	Take them literally from the sector, even when that offset is past `0x76` and the 10 bytes run into the scrambled part from `0x80` on
+	(the offset can be as late as `0x7C`). Such a guess is almost always wrong, so the key search then usually finds no key; that is the intended behavior.
 
 **Finding the key.** Return the key that, with this sector's seed bytes, descrambles bytes `0x80..0x89` (as in section 2, steps 2 to 4) to the guessed plaintext.
 If no key does, return null. (Ten known bytes are 80 bits against a 40-bit key, so in practice at most one key fits.)
