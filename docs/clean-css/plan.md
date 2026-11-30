@@ -59,6 +59,10 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 	Hannum's "A Mathematical Description of the CSS Cipher"), citing them: the two LFSRs, how a key seeds them, how their outputs combine,
 	the substitution step, the known-plaintext key recovery, and the authentication handshake's message order.
 	Give every table as a formula (see Status). Describe behavior; do not paraphrase libdvdcss code.
+	- Present each formula by its role (e.g. "the authentication cipher's substitution function"), not by how it was found:
+		no mention of the masked GPL tables (`T1^~T2` and so on); that history stays in the log, on the dirty side.
+	- No table values anywhere in the hand-over, tests included: spec tests check behavior with the step 3 vectors,
+		plus small checks of single formula values (e.g. the linear function maps 0x01 to 0x81), never a full table.
 6. **Review the hand-over package (owner).**
 	Check that nothing in it is copied or paraphrased from libdvdcss or css-auth.
 7. **Set up the clean repo.**

@@ -41,3 +41,8 @@ Each downloaded file was scanned for each table's values in order (hex or decima
 **Open question answered:** "Are the CryptTab formulas, worked out here from the GPL values, clean enough to cross the wall?"
 Owner's answer: yes. No one else publishes them, and formulas that describe the function itself are fundamental, not GPL expression.
 The plan's design decision now names them explicitly among the formulas that cross.
+
+## 2026-11-30 10:03
+**Decision (owner):** the spec presents each table formula by its role, never by how it was found (no mention of the masked GPL tables),
+and no table values cross the wall, in the spec or the tests (tests use behavior vectors and single formula values). Added to step 5.
+Reason: describing the masking, or shipping full tables, would carry libdvdcss's layout across the wall.
