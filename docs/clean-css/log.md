@@ -36,3 +36,8 @@ Each downloaded file was scanned for each table's values in order (hex or decima
 	It is replaced by a narrower one: whether the CryptTab formulas, worked out here from the GPL values, are clean enough to hand over.
 - Steps renumbered (old 2..11 are now 1..10).
 	`CssTables.cs` labels were not changed, because the owner has uncommitted edits in it.
+
+## 2026-11-30 09:58
+**Open question answered:** "Are the CryptTab formulas, worked out here from the GPL values, clean enough to cross the wall?"
+Owner's answer: yes. No one else publishes them, and formulas that describe the function itself are fundamental, not GPL expression.
+The plan's design decision now names them explicitly among the formulas that cross.

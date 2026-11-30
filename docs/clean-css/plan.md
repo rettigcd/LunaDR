@@ -32,7 +32,7 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 	`ICssDrive`; `CssAuthentication.Unlock`, `CssAuthentication.CryptKey`.
 	Callers: `TitleKeyFinder`, `TitleSectorReader`, `WindowsCssDrive`, and the probe (`CssProbe`, `Program`).
 - **Tables cross the wall as formulas, never as values.**
-	Tab1 as Hannum's equations (cited); the rest as the formulas in Status.
+	Tab1 as Hannum's equations (cited); the rest as the formulas in Status, including the CryptTab formulas worked out here (owner's decision).
 - **What crosses the wall:** the contract (signatures plus rewritten doc comments), the prose spec, the spec tests and their vectors,
 	the public sources the spec cites, and the table formulas.
 	Not: libdvdcss, css-auth, the three files, LunaDR's git history, or web searches for libdvdcss.
@@ -72,10 +72,6 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 	Commits before the swap stay GPL.
 
 ## Open questions
-- **Are formulas worked out from the GPL tables clean enough?**
-	Tab1's formula and the secret are published independently; the CryptTab formulas were worked out here from the GPL values (no outside source found).
-	A formula is a fact about the function, not the GPL code's expression, but the owner may want a legal view.
-	The safer alternative: the spec gives only the formulas' shape, and the clean side fits them to the `CryptKey` vectors and recorded drive exchanges.
 - **Who is the clean side?**
 	A fresh agent session is the easy choice but weaker evidence: libdvdcss is almost certainly in model training data.
 	A human who has never read libdvdcss is stronger.
