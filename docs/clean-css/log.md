@@ -182,3 +182,16 @@ Answer: yes; only `Unlock`'s success path uses it, and that can be tested now wi
 **Decision (owner): set up the clean repo first, then the owner reviews it** (steps 1 and 2 swapped). Reason: easier to review the real repo than a plan of it.
 Rollback rule: the package is committed but left untagged, and no clean-side work starts until the review passes.
 Passes: tag the first commit `handover`. Fails: delete the repo, fix the package in LunaDR, and set it up again; nothing to undo on the clean side.
+
+## 2026-11-30 13:28
+**Step done: set up the clean repo** at `c:\Users\Christopher.Rettig\srcettigcd\css-lib` (owner chose the sibling folder name `css-lib`; local only, no remote).
+- Made with `git init` (nothing from LunaDR's history); one commit `0487f03`, untagged until the owner's review passes.
+- Same layout and names as LunaDR (`src/LunaDR.Core`, `tests/LunaDR.Css.SpecTests`), so the tests run unchanged and the finished files copy back one for one.
+- Contents: the contract files and the spec tests with vectors, copied unchanged; `docs/spec.md` copied; new stubs for `Css`, `CssAuthentication` and
+	`CssParts` (signatures from LunaDR, doc comments written new, nothing taken from the GPL files); `.editorconfig`; `.gitignore` without LunaDR's lines;
+	`README.md`; empty `docs/log.md` for the clean side's notes; `CLAUDE.md` with the clean side's rules.
+- Rules worth the owner's attention in review: nothing outside the folder (the sibling `LunaDR` is on the same disk); no CSS implementation of any kind;
+	only the three cited pages, not the rest of Touretzky's Gallery (it also hosts implementations, including GPL css-auth); commit often, never rewrite.
+- The cited sources are links, not copies (copying third-party pages into the repo was not needed). The plan said "the cited sources"; noted here.
+- Before copying, reworded one test comment that said the handshake scripts were made "with the current code" (unclear outside LunaDR).
+- Checked: builds; the 15 stage-0 tests and the 2 vector-file checks pass; the other 279 fail on the stubs.

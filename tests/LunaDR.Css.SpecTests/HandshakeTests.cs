@@ -2,7 +2,7 @@ namespace LunaDR.CssSpecTests;
 
 /// <summary>
 /// CssAuthentication.Unlock's success path (spec 5), against a fake drive that plays its side of a correct handshake from a script.
-/// The scripts were made with the current code. All bytes in them are as they cross the drive interface (wire order: reversed, spec 5),
+/// The scripts were made with a known-good implementation (the one that made the vector files). All bytes in them are as they cross the drive interface (wire order: reversed, spec 5),
 /// except the bus key, which Unlock returns in host order.
 /// </summary>
 [Trait(Stage.Name, Stage.Unlock)]
