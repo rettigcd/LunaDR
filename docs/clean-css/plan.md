@@ -27,41 +27,48 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 	Not: libdvdcss, the three files, LunaDR's git history, or web searches for libdvdcss.
 
 ## Next steps
-1. **Separate the contract from the GPL files (dirty side).**
+1. **Find the original tables in a non-GPL source (dirty side).**
+	Look for Tab1 and CryptTab0..3 published under a permissive license, in the public domain, or in a non-code publication
+	(papers, the DeCSS-era descramblers in David Touretzky's "Gallery of CSS Descramblers", other open-source players and rippers).
+	For each candidate, record where it is, its license or terms, and its date.
+	Compare its values with `CssTables.cs` (the same values, possibly in another order or layout, e.g. CryptTab3's 288 entries).
+	The result decides the first open question: if a clean source exists, the tables cross the wall with that source cited instead of as values taken from libdvdcss.
+2. **Separate the contract from the GPL files (dirty side).**
 	Move `CssKey` and `ICssDrive` into their own files, and rewrite their doc comments from scratch, saying only what each member does.
 	`IsScrambled` reads MPEG header bits only; decide whether it moves out too or is re-specified (it is short).
-2. **Spec test project (dirty side).**
+3. **Spec test project (dirty side).**
 	Add `tests/LunaDR.Css.SpecTests`, which references only the contract, so it can be handed to the clean side on its own.
-3. **Known-answer vectors (dirty side).**
+4. **Known-answer vectors (dirty side).**
 	Generate them with the current code and store them as data files next to the spec tests:
 	- `CryptKey`: challenge → key for each key type (0, 1, 2) and each variant (0..31).
 	- `Unscramble`: (title key, scrambled sector) → plain sector, from several discs, plus sectors that must be left untouched (scrambling bits clear).
 	- `AttackPattern`: scrambled sector → title key, plus sectors where it must return null.
 	- `IsScrambled`: true/false cases (scrambled, clear, system header, padding, navigation packets).
 	Check each disc's vectors against something independent: the plain sectors are valid MPEG, and the title key is the one MakeMKV used.
-4. **Recorded drive exchange (dirty side).**
+5. **Recorded drive exchange (dirty side).**
 	Add a probe command that records one `Unlock` handshake with a real drive (every `ICssDrive` call and its bytes) to a file.
 	A scripted fake `ICssDrive` replays it in a spec test: `Unlock` must send exactly the recorded challenge responses and return the recorded bus key.
 	Record several drives if possible; the AGID retry path (no free AGID) needs its own recording or a scripted case.
-5. **Prose spec (dirty side).**
+6. **Prose spec (dirty side).**
 	Write `docs/clean-css/spec.md` from public sources (e.g. Frank Stevenson's 1999 "Cryptanalysis of Contents Scrambling System"),
 	citing them: the two LFSRs, how a key seeds them, how their outputs combine, the substitution step, the known-plaintext key recovery,
 	and the authentication handshake's message order. Describe behavior; do not paraphrase libdvdcss code.
-6. **Review the hand-over package (owner).**
+7. **Review the hand-over package (owner).**
 	Check that nothing in it is copied or paraphrased from libdvdcss (except the original tables' values, if approved).
-7. **Set up the clean repo.**
+8. **Set up the clean repo.**
 	A new repository (not a branch: git history holds the GPL files) with the contract, stubs that throw `NotImplementedException`,
 	the spec tests (failing), the vectors, `spec.md` and the cited sources.
-8. **Implement (clean side).** Until all spec tests pass.
-9. **Bring it back (dirty side).**
+9. **Implement (clean side).** Until all spec tests pass.
+10. **Bring it back (dirty side).**
 	Replace the three files with the clean ones, run the spec tests and the full suite in LunaDR, rip a CSS disc end to end and compare with MakeMKV's output.
 	Remove the LICENSE NOTE blocks, and record in the log who the clean side was, what it received, and the clean repo's final commit.
-10. **License change (owner).** Update `LICENSE`, `README.md` and the initial plan's license line.
+11. **License change (owner).** Update `LICENSE`, `README.md` and the initial plan's license line.
 	Commits before the swap stay GPL.
 
 ## Open questions
 - **The original tables** (Tab1, CryptTab0..3) cannot be re-derived by the clean side and must cross the wall as data.
-	Is that acceptable (relying on "facts are not copyrightable"), or should they come from a non-GPL source? This needs a legal view, not an engineering one.
+	The owner prefers a non-GPL source (step 1). If none is found: is taking the values from libdvdcss acceptable (relying on "facts are not copyrightable")?
+	That needs a legal view, not an engineering one.
 - **Who is the clean side?**
 	A fresh agent session is the easy choice but weaker evidence: libdvdcss is almost certainly in model training data.
 	A human who has never read libdvdcss is stronger.
