@@ -199,3 +199,8 @@ Passes: tag the first commit `handover`. Fails: delete the repo, fix the package
 ## 2026-11-30 13:38
 **Step done: owner's review of the clean repo passed** ("it looks good"). Tagged the first commit of css-lib, `0487f03`, as `handover`
 (annotated tag). The clean side may start. Steps renumbered (now 1..4).
+
+## 2026-11-30 13:39
+**Open question answered:** "Who is the clean side?" Owner's answer: a fresh agent session, started in `css-lib`.
+Trade-off noted when the question was raised: easy, but weaker evidence than a person who never read libdvdcss, since libdvdcss is almost certainly
+in model training data. `css-lib/CLAUDE.md` forbids using remembered implementations; the session's commits and `docs/log.md` are the record.

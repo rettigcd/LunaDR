@@ -86,7 +86,7 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 	Not: libdvdcss, css-auth, the three files, LunaDR's git history, or web searches for libdvdcss.
 
 ## Next steps
-1. **Implement (clean side).** In `css-lib`, until all spec tests pass, stage by stage (`spec.md`, "Build order"), following its `CLAUDE.md`.
+1. **Implement (clean side: a fresh agent session started in `css-lib`).** In `css-lib`, until all spec tests pass, stage by stage (`spec.md`, "Build order"), following its `CLAUDE.md`.
 	From the `handover` tag on, the clean repo keeps every commit, including the clean side's working notes (no squash, rebase or force-push),
 	and after "Bring it back" it is archived read-only (LunaDR's log records its URL and final commit). LunaDR's own history stays as it is.
 2. **Recorded drive exchange (dirty side; needs a CSS disc in a drive; can happen any time before "Bring it back").**
@@ -105,7 +105,4 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 	Commits before the swap stay GPL.
 
 ## Open questions
-- **Who is the clean side?**
-	A fresh agent session is the easy choice but weaker evidence: libdvdcss is almost certainly in model training data.
-	A human who has never read libdvdcss is stronger.
 - **What license after the swap?** (only matters once all GPL-derived code is gone; anti-circumvention law is a separate issue from the license.)
