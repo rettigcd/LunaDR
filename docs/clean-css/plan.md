@@ -51,11 +51,7 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 	- `AttackPattern`: scrambled sector → title key, plus sectors where it must return null.
 	- `IsScrambled`: true/false cases (scrambled, clear, system header, padding, navigation packets).
 	Check each disc's vectors against something independent: the plain sectors are valid MPEG, and the title key is the one MakeMKV used.
-3. **Recorded drive exchange (dirty side).**
-	Add a probe command that records one `Unlock` handshake with a real drive (every `ICssDrive` call and its bytes) to a file.
-	A scripted fake `ICssDrive` replays it in a spec test: `Unlock` must send exactly the recorded challenge responses and return the recorded bus key.
-	Record several drives if possible; the AGID retry path (no free AGID) needs its own recording or a scripted case.
-4. **Prose spec (dirty side).**
+3. **Prose spec (dirty side).**
 	Write `docs/clean-css/spec.md` from public sources (e.g. Frank Stevenson's 1999 "Cryptanalysis of Contents Scrambling System",
 	Hannum's "A Mathematical Description of the CSS Cipher"), citing them: the two LFSRs, how a key seeds them, how their outputs combine,
 	the substitution step, the known-plaintext key recovery, and the authentication handshake's message order.
@@ -64,6 +60,10 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 		no mention of the masked GPL tables (`T1^~T2` and so on); that history stays in the log, on the dirty side.
 	- No table values anywhere in the hand-over, tests included: spec tests check behavior with the step 2 vectors,
 		plus small checks of single formula values (e.g. the linear function maps 0x01 to 0x81), never a full table.
+4. **Recorded drive exchange (dirty side).**
+	Add a probe command that records one `Unlock` handshake with a real drive (every `ICssDrive` call and its bytes) to a file.
+	A scripted fake `ICssDrive` replays it in a spec test: `Unlock` must send exactly the recorded challenge responses and return the recorded bus key.
+	Record several drives if possible; the AGID retry path (no free AGID) needs its own recording or a scripted case.
 5. **Review the hand-over package (owner).**
 	Check that nothing in it is copied or paraphrased from libdvdcss or css-auth.
 6. **Set up the clean repo.**

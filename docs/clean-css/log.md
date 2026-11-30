@@ -56,3 +56,7 @@ Reason: describing the masking, or shipping full tables, would carry libdvdcss's
 	Reason: it only reads MPEG-2 header fields (pack start code, stream ID, PES_scrambling_control), which are MPEG facts, not CSS logic.
 - The owner's comment re-wrapping in the three CSS files was committed first, on its own.
 - Steps renumbered (old 2..10 are now 1..9).
+
+## 2026-11-30 10:19
+- **Swapped steps 3 and 4** (owner's request): the prose spec is now step 3, the recorded drive exchange step 4.
+	The spec comes from public sources and does not depend on the recordings, and writing it first does not need a drive and disc.
