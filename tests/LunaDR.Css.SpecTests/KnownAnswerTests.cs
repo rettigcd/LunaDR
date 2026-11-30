@@ -24,6 +24,7 @@ public class KnownAnswerTests {
 	}
 
 	[Theory]
+	[Trait(Stage.Name, Stage.CryptKey)]
 	[MemberData(nameof(CryptKeyVectors))]
 	public void CryptKey_GivesTheRecordedKey(int keyType, int variant, string challengeHex, string expectedKeyHex) {
 		// Given: a key type, a variant and a 10-byte challenge from the vector file.
@@ -38,6 +39,7 @@ public class KnownAnswerTests {
 	}
 
 	[Theory]
+	[Trait(Stage.Name, Stage.CryptKey)]
 	[InlineData(0)]
 	[InlineData(1)]
 	[InlineData(2)]
@@ -61,6 +63,7 @@ public class KnownAnswerTests {
 	}
 
 	[Fact]
+	[Trait(Stage.Name, Stage.CryptKey)]
 	public void CryptKey_VectorsCoverEveryKeyTypeAndVariant() {
 		// Given: the CryptKey vector file.
 		var vectors = Vectors.Read("cryptkey.txt").ToList();
@@ -75,6 +78,7 @@ public class KnownAnswerTests {
 	}
 
 	[Theory]
+	[Trait(Stage.Name, Stage.Unscramble)]
 	[MemberData(nameof(UnscrambleVectors))]
 	public void Unscramble_GivesTheRecordedSector(string keyHex, string beforeHex, string expectedHex) {
 		// Given: a key and a scrambled made-up sector from the vector file.
@@ -90,6 +94,7 @@ public class KnownAnswerTests {
 	}
 
 	[Theory]
+	[Trait(Stage.Name, Stage.AttackPattern)]
 	[MemberData(nameof(AttackPatternVectors))]
 	public void AttackPattern_GivesTheRecordedResult(string note, string sectorHex, string expected) {
 		// Given: a made-up scrambled sector from the vector file, described by its note.
@@ -104,6 +109,7 @@ public class KnownAnswerTests {
 	}
 
 	[Fact]
+	[Trait(Stage.Name, Stage.AttackPattern)]
 	public void AttackPattern_VectorsHaveBothOutcomes() {
 		// Given: the AttackPattern vector file.
 		var expected = Vectors.Read("attackpattern.txt").Select(v => v[1]).ToList();

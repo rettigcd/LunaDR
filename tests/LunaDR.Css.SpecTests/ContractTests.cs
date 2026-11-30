@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 namespace LunaDR.CssSpecTests;
 
 /// <summary>Checks on the spec itself and on the contract types that are handed over finished.</summary>
+[Trait(Stage.Name, Stage.Given)]
 public class ContractTests {
 	[Fact]
 	public void SpecTests_CannotSeeInternals() {

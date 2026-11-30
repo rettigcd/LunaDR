@@ -12,9 +12,14 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 	(`Css.SectorSize`, `Css.IsScrambled`; `Css` is a partial class so callers did not change). All written new, with new doc comments.
 - The three GPL files are in use and hold only the CSS logic.
 - **Spec tests:** `tests/LunaDR.Css.SpecTests` (in `LunaDR.slnx`, namespace `LunaDR.CssSpecTests`) uses only the public contract and is not given internals
-	(a test checks that). 240 tests, written Given / When / Then, no disc needed: `CssKey`, `IsScrambled`, what `Unscramble` visibly does
-	(clear sectors untouched, first 128 bytes kept, scrambling bits cleared, output depends on key and seed bytes), `Unlock`'s drive-error handling
-	with a fake drive (refusal ends the session; no free AGID: end AGIDs 0..3 and retry), and the known-answer vectors below.
+	(a test checks that). 291 tests, written Given / When / Then, each tagged with its build stage, no disc needed: `CssKey`, `IsScrambled`,
+	what `Unscramble` visibly does (clear sectors untouched, first 128 bytes kept, scrambling bits cleared, output depends on key and seed bytes),
+	`Unlock`'s drive-error handling with a fake drive (refusal ends the session; no free AGID: end AGIDs 0..3 and retry),
+	the parts (`PartTests`, spot values only), and the known-answer vectors below.
+- **The CSS code is split into parts:** `CssParts` (public, in `Css.cs` and `CssAuthentication.cs`): `Substitute`, `Keystream`, `GuessPlaintextStart`,
+	`RecoverKey`, `VariantByte`, `AuthKeystream`, `AuthF`/`AuthG`/`AuthH`, `AuthRound`, `CryptKeyFromShuffled`. The four functions are built from them;
+	behavior unchanged (all tests passed before and after). Every part was checked against its `spec.md` formula on every input
+	(exhaustively for the byte functions and variant bytes, 200 random inputs for keystreams and rounds; scratchpad, never committed).
 - **Known-answer vectors (in the repo):** `tests/LunaDR.Css.SpecTests/Vectors/`, written by probe `cssvectors` from the current code (same bytes every run).
 	`cryptkey.txt`: 192 vectors, all 3 key types × 32 variants × 2 challenges. `unscramble.txt`: 12 made-up packs (no disc data), various streams, keys and seeds.
 	`attackpattern.txt`: 10 made-up scrambled sectors, 6 where the attack recovers the key they were made with (periods 1 to 40),
@@ -50,8 +55,13 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 	`CssKey`; `Css.SectorSize`, `Css.IsScrambled`, `Css.Unscramble`, `Css.AttackPattern`;
 	`ICssDrive`; `CssAuthentication.Unlock`, `CssAuthentication.CryptKey`.
 	`CssKey`, `ICssDrive`, `SectorSize` and `IsScrambled` are given to the clean side as finished code (MPEG and drive-command facts, no CSS logic);
-	it writes `Unscramble`, `AttackPattern`, `Unlock` and `CryptKey`.
+	it writes `Unscramble`, `AttackPattern`, `Unlock` and `CryptKey`, and the `CssParts` parts they are built from.
 	Callers: `TitleKeyFinder`, `TitleSectorReader`, `WindowsCssDrive`, and the probe (`CssProbe`, `Program`).
+- **The functions are built from public parts, temporarily (owner's decision).**
+	`CssParts` (in the GPL files for now) holds each step of the spec as a public method with its own tests, so the clean side can build and check one
+	part at a time. Public only for the clean-room work: afterwards they become internal and their tests move to `LunaDR.Core.Tests` ("Bring it back").
+	The challenge shuffle is deliberately not a part: a test of it would reveal the orders the clean side has to find.
+- **Tests are staged.** Every spec test has a "Stage" trait (`0.Given` to `4.CryptKey`); `spec.md` "Build order" lists the stages and their tests.
 - **Spec tests are written Given / When / Then.**
 	Each test has three commented sections, each an English sentence followed by its code:
 	`// Given:` the precondition, `// When:` the action, `// Then:` the end state. Read alone, the comments state the behavior.
@@ -76,13 +86,16 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 	if a real drive shows a detail the public sources left out, update the spec.
 	The spec fixes the host challenge (`00 01 .. 09`), so a replay can require the exact bytes sent.
 2. **Review the hand-over package (owner).**
-	Check that nothing in it is copied or paraphrased from libdvdcss or css-auth.3. **Set up the clean repo.**
-	A new repository (not a branch: git history holds the GPL files) with the contract, stubs that throw `NotImplementedException`,
-	the spec tests (failing), the vectors, `spec.md` and the cited sources.
-4. **Implement (clean side).** Until all spec tests pass.
+	Check that nothing in it is copied or paraphrased from libdvdcss or css-auth.
+3. **Set up the clean repo.**
+	A new repository (not a branch: git history holds the GPL files) with the contract, stubs that throw `NotImplementedException`
+	(the four functions and every `CssParts` part), the spec tests (failing), the vectors, `spec.md` and the cited sources.
+4. **Implement (clean side).** Until all spec tests pass, stage by stage (`spec.md`, "Build order").
 5. **Bring it back (dirty side).**
 	Replace the three files with the clean ones, run the spec tests and the full suite in LunaDR, rip a CSS disc end to end and compare with MakeMKV's output.
 	Remove the LICENSE NOTE blocks, and record in the log who the clean side was, what it received, and the clean repo's final commit.
+	Then make `CssParts` internal and move the part tests (`PartTests`) to `LunaDR.Core.Tests`, which can see internals;
+	the public interface is then exactly what it was before the clean-room work.
 6. **License change (owner).** Update `LICENSE`, `README.md` and the initial plan's license line.
 	Commits before the swap stay GPL.
 

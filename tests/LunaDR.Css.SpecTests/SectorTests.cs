@@ -5,6 +5,7 @@ public class SectorTests {
 	private static readonly CssKey AnyKey = new(1, 2, 3, 4, 5);
 
 	[Theory]
+	[Trait(Stage.Name, Stage.Given)]
 	[InlineData(1)]
 	[InlineData(2)]
 	[InlineData(3)]
@@ -20,6 +21,7 @@ public class SectorTests {
 	}
 
 	[Fact]
+	[Trait(Stage.Name, Stage.Given)]
 	public void IsScrambled_NotWhenScramblingBitsClear() {
 		// Given: a video pack whose PES_scrambling_control bits are zero.
 		var sector = Sectors.Pack(scrambling: 0);
@@ -32,6 +34,7 @@ public class SectorTests {
 	}
 
 	[Theory]
+	[Trait(Stage.Name, Stage.Given)]
 	[InlineData(0xBB)]   // system header
 	[InlineData(0xBE)]   // padding
 	[InlineData(0xBF)]   // private stream 2 (navigation)
@@ -47,6 +50,7 @@ public class SectorTests {
 	}
 
 	[Theory]
+	[Trait(Stage.Name, Stage.Given)]
 	[InlineData(0xC0)]   // MPEG audio
 	[InlineData(0xBD)]   // private stream 1 (AC3, DTS, LPCM, subpictures)
 	public void IsScrambled_ForOtherStreams(int streamId) {
@@ -61,6 +65,7 @@ public class SectorTests {
 	}
 
 	[Fact]
+	[Trait(Stage.Name, Stage.Given)]
 	public void IsScrambled_NotWithoutPackHeader() {
 		// Given: a sector with its scrambling bits set but no pack header (it does not start with 00 00 01 BA).
 		var sector = Sectors.Pack(scrambling: 1);
@@ -74,6 +79,7 @@ public class SectorTests {
 	}
 
 	[Fact]
+	[Trait(Stage.Name, Stage.Unscramble)]
 	public void Unscramble_LeavesClearSectorUntouched() {
 		// Given: a pack whose scrambling bits are zero.
 		var sector = Sectors.Pack(scrambling: 0);
@@ -87,6 +93,7 @@ public class SectorTests {
 	}
 
 	[Fact]
+	[Trait(Stage.Name, Stage.Unscramble)]
 	public void Unscramble_ClearsScramblingBits_AndKeepsTheFirst128Bytes() {
 		// Given: a scrambled pack.
 		var sector = Sectors.Pack(scrambling: 1);
@@ -105,6 +112,7 @@ public class SectorTests {
 	}
 
 	[Fact]
+	[Trait(Stage.Name, Stage.Unscramble)]
 	public void Unscramble_DependsOnKeyAndSeedBytes() {
 		// Given: a scrambled pack, a key, a second key differing from it in one byte,
 		// and a copy of the pack whose byte 0x54 (one of the seed bytes 0x54..0x58) differs.

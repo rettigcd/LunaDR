@@ -4,6 +4,7 @@ namespace LunaDR.CssSpecTests;
 /// CssAuthentication.Unlock's handling of drive errors, with a fake drive.
 /// The successful handshake is checked against recorded drive exchanges (a later plan step).
 /// </summary>
+[Trait(Stage.Name, Stage.UnlockErrors)]
 public class UnlockTests {
 	/// <summary>A drive whose commands fail as configured, and which records the sessions started and ended.</summary>
 	private sealed class FakeDrive : ICssDrive {

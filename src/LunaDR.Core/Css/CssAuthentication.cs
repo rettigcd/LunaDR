@@ -105,6 +105,18 @@ public static class CssAuthentication {
 		[4, 0, 3, 5, 7, 2, 8, 6, 1, 9],
 	];
 
+	/// <summary>
+	/// The CSS authentication cipher (libdvdcss CryptKey): turns a 10-byte challenge into a 5-byte key.
+	/// keyType 0 = key 1 (drive's answer to our challenge), 1 = key 2 (our answer to the drive), 2 = bus key.
+	/// </summary>
+	public static void CryptKey(int keyType, int variant, ReadOnlySpan<byte> challenge, Span<byte> key) {
+		Span<byte> shuffled = stackalloc byte[10];
+		for (int i = 9; i >= 0; i--) shuffled[i] = challenge[PermChallenge[keyType][i]];
+		CssParts.CryptKeyFromShuffled(keyType, variant, shuffled, key);
+	}
+}
+
+public static partial class CssParts {
 	private static readonly byte[][] PermVariant = [
 		[0x0a, 0x08, 0x0e, 0x0c, 0x0b, 0x09, 0x0f, 0x0d, 0x1a, 0x18, 0x1e, 0x1c, 0x1b, 0x19, 0x1f, 0x1d,
 		 0x02, 0x00, 0x06, 0x04, 0x03, 0x01, 0x07, 0x05, 0x12, 0x10, 0x16, 0x14, 0x13, 0x11, 0x17, 0x15],
@@ -119,26 +131,43 @@ public static class CssAuthentication {
 
 	private static readonly byte[] Secret = [0x55, 0xD6, 0xC4, 0xC5, 0x28];
 
-	/// <summary>
-	/// The CSS authentication cipher (libdvdcss CryptKey): turns a 10-byte challenge into a 5-byte key.
-	/// keyType 0 = key 1 (drive's answer to our challenge), 1 = key 2 (our answer to the drive), 2 = bus key.
-	/// </summary>
-	public static void CryptKey(int keyType, int variant, ReadOnlySpan<byte> challenge, Span<byte> key) {
-		Span<byte> scratch = stackalloc byte[10];
-		Span<byte> bits = stackalloc byte[30];
+	/// <summary>CryptKey after the challenge has been shuffled into the key type's order (spec 4.2 to 4.4); <paramref name="shuffled"/> is 10 bytes.</summary>
+	public static void CryptKeyFromShuffled(int keyType, int variant, ReadOnlySpan<byte> shuffled, Span<byte> key) {
+		Span<byte> keystream = stackalloc byte[30];
 		Span<byte> tmp1 = stackalloc byte[5];
 		Span<byte> tmp2 = stackalloc byte[5];
 
-		for (int i = 9; i >= 0; i--) scratch[i] = challenge[PermChallenge[keyType][i]];
-		int cssVariant = keyType == 0 ? variant : PermVariant[keyType - 1][variant];
+		AuthKeystream(shuffled.Slice(5, 5), keystream);
+		byte cse = VariantByte(keyType, variant);
 
+		// Six rounds over 40 bits each, alternating between tmp1 and tmp2.
+		AuthRound(shuffled[..5], keystream.Slice(25, 5), cse, doubled: false, fold: true, tmp1);
+		AuthRound(tmp1, keystream.Slice(20, 5), cse, doubled: false, fold: true, tmp2);
+		AuthRound(tmp2, keystream.Slice(15, 5), cse, doubled: true, fold: true, tmp1);
+		AuthRound(tmp1, keystream.Slice(10, 5), cse, doubled: true, fold: true, tmp2);
+		AuthRound(tmp2, keystream.Slice(5, 5), cse, doubled: false, fold: true, tmp1);
+		AuthRound(tmp1, keystream[..5], cse, doubled: false, fold: false, key);
+	}
+
+	/// <summary>The variant byte for a key type and variant 0..31 (spec 4.2).</summary>
+	public static byte VariantByte(int keyType, int variant) {
+		int cssVariant = keyType == 0 ? variant : PermVariant[keyType - 1][variant];
+		return (byte)(Variants[cssVariant] ^ CryptTab2[cssVariant]);
+	}
+
+	/// <summary>
+	/// The authentication keystream (spec 4.3): 30 bytes from the 5-byte <paramref name="seed"/> (the second half of the shuffled challenge).
+	/// <paramref name="keystream"/>[29] is the first byte made, [0] the last.
+	/// </summary>
+	public static void AuthKeystream(ReadOnlySpan<byte> seed, Span<byte> keystream) {
+		Span<byte> tmp1 = stackalloc byte[5];
 		// Seed two LFSRs from the second half of the input mixed with the secret.
-		for (int i = 4; i >= 0; i--) tmp1[i] = (byte)(scratch[5 + i] ^ Secret[i] ^ CryptTab2[i]);
+		for (int i = 4; i >= 0; i--) tmp1[i] = (byte)(seed[i] ^ Secret[i] ^ CryptTab2[i]);
 		uint lfsr0 = (uint)((tmp1[0] << 17) | (tmp1[1] << 9) | ((tmp1[2] & ~7) << 1) | 8 | (tmp1[2] & 7));
 		uint lfsr1 = (uint)((tmp1[3] << 9) | 0x100 | tmp1[4]);
 
 		// Generate 30 bytes of key stream: the two LFSR outputs (inverted) added with carry.
-		int index = bits.Length;
+		int index = 30;
 		int carry = 0;
 		do {
 			int val = 0;
@@ -151,44 +180,30 @@ public static class CssAuthentication {
 				carry = (combined >> 1) & 1;
 				val |= (combined & 1) << bit;
 			}
-			bits[--index] = (byte)val;
+			keystream[--index] = (byte)val;
 		} while (index > 0);
-
-		byte cse = (byte)(Variants[cssVariant] ^ CryptTab2[cssVariant]);
-
-		// Six rounds over 40 bits each, alternating between tmp1 and tmp2.
-		Round(bits[25..], scratch, tmp1, cse, finalTable: false);
-		Round(bits[20..], tmp1, tmp2, cse, finalTable: false);
-		Round(bits[15..], tmp2, tmp1, cse, finalTable: true);
-		Round(bits[10..], tmp1, tmp2, cse, finalTable: true);
-		Round(bits[5..], tmp2, tmp1, cse, finalTable: false);
-		RoundLast(bits, tmp1, key, cse);
 	}
 
-	/// <summary>One mixing round (libdvdcss's loops). The middle two rounds add a CryptTab0 lookup; every round but the last folds byte 0 into byte 4.</summary>
-	private static void Round(ReadOnlySpan<byte> bits, ReadOnlySpan<byte> input, Span<byte> output, byte cse, bool finalTable) {
-		int term = 0;
-		for (int i = 4; i >= 0; i--) {
-			int idx = bits[i] ^ input[i];
-			idx = (byte)(CryptTab1[idx] ^ ~CryptTab2[idx] ^ cse);
-			if (finalTable) {
-				idx = (byte)(CryptTab2[idx] ^ CryptTab3[idx] ^ term);
-				output[i] = (byte)(CryptTab0[idx] ^ CryptTab2[idx]);
-			} else {
-				output[i] = (byte)(CryptTab2[idx] ^ CryptTab3[idx] ^ term);
-			}
-			term = input[i];
-		}
-		output[4] ^= output[0];
-	}
+	/// <summary>The authentication cipher's first byte function, F in spec 4.4.</summary>
+	public static byte AuthF(byte x) => (byte)(CryptTab1[x] ^ ~CryptTab2[x]);
 
-	private static void RoundLast(ReadOnlySpan<byte> bits, ReadOnlySpan<byte> input, Span<byte> key, byte cse) {
+	/// <summary>The authentication cipher's second byte function, G in spec 4.4.</summary>
+	public static byte AuthG(byte x) => (byte)(CryptTab2[x] ^ CryptTab3[x]);
+
+	/// <summary>The authentication cipher's third byte function, H in spec 4.4 (used in the doubled rounds).</summary>
+	public static byte AuthH(byte x) => (byte)(CryptTab0[x] ^ CryptTab2[x]);
+
+	/// <summary>
+	/// One round of spec 4.4: 5 bytes in, 5 bytes out, using 5 keystream bytes and the variant byte.
+	/// <paramref name="output"/> must not overlap <paramref name="input"/>.
+	/// </summary>
+	public static void AuthRound(ReadOnlySpan<byte> input, ReadOnlySpan<byte> keystream, byte variantByte, bool doubled, bool fold, Span<byte> output) {
 		int term = 0;
 		for (int i = 4; i >= 0; i--) {
-			int idx = bits[i] ^ input[i];
-			idx = (byte)(CryptTab1[idx] ^ ~CryptTab2[idx] ^ cse);
-			key[i] = (byte)(CryptTab2[idx] ^ CryptTab3[idx] ^ term);
+			byte w = (byte)(AuthF((byte)(keystream[i] ^ input[i])) ^ variantByte);
+			output[i] = doubled ? AuthH((byte)(AuthG(w) ^ term)) : (byte)(AuthG(w) ^ term);
 			term = input[i];
 		}
+		if (fold) output[4] ^= output[0];
 	}
 }

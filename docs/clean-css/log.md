@@ -138,3 +138,24 @@ the others were looking for a public source, or keeping them as small protocol f
 	Checked by swapping two entries of key type 2's order in the current code: only that case (and its 64 per-vector cases) failed; code restored.
 - Noted: key type 2 (bus key) is checked only by the vectors; a real drive never checks it and LunaDR does not use the bus key.
 - The open review point about the orders is removed from the review step. 240 spec tests pass.
+
+## 2026-11-30 12:52
+**Decision (owner): option A, the CSS functions are built from public parts, with tests per part; afterwards the parts become internal.**
+Question: could CryptKey (and the others) be decomposed into parts, each tested, then reassembled? Answer: yes, by splitting the current code.
+Options were A (split the current GPL code into public parts and test them in LunaDR), B (parts only in the clean repo, checked only by a scratch
+implementation), C (a printed worked example only). A chosen: every test the clean side gets has passed against known-correct code.
+The owner confirmed nothing outside the CSS classes changes and no existing public signature changes; the parts are additions only, and temporary:
+after the swap they become internal and their tests move to `LunaDR.Core.Tests` (added to "Bring it back").
+- **Split:** new public `CssParts` (partial, in the two GPL files): Substitute, Keystream, GuessPlaintextStart, RecoverKey (was private
+	RecoverTitleKey), VariantByte, AuthKeystream, AuthF/AuthG/AuthH, AuthRound, CryptKeyFromShuffled. `Unscramble`, `AttackPattern` and `CryptKey`
+	now call them. All 240 spec tests and the core suite passed unchanged after the split.
+	The challenge shuffle is deliberately not a part (a test of it would give the orders away).
+- **Checked against the spec** (scratchpad): every part equals its spec formula, on all 256 inputs for the byte functions, all 96 variant bytes,
+	and 200 random inputs for the keystreams and rounds. 0 mismatches.
+- **`PartTests`** (51 test cases, Given / When / Then): spot values only, never a full table (12 inputs per byte function, 9 variant bytes,
+	short keystream runs, 3 rounds, 3 shuffled CryptKeys); pattern-rule edge cases worked out by hand (smallest period wins a tie;
+	two periods plus one byte is enough, exactly two is not); RecoverKey from 10 known bytes, and null for a wrong guess.
+- **Stages:** every spec test now has a "Stage" trait, 0.Given 15, 1.UnlockErrors 3, 2.Unscramble 31, 3.AttackPattern 17, 4.CryptKey 225 (sum 291, checked).
+	`spec.md` gained a Parts list per section and a "Build order" section (stages, test order, and two warnings: the "none" AttackPattern vectors pass
+	with a function that always returns null; search for the orders only once every part passes).
+- Fixed in the plan: steps 2 and 3 had been run together on one line by an earlier edit.

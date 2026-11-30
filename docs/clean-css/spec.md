@@ -3,7 +3,9 @@
 This document, the contract source files and the spec tests (`tests/LunaDR.Css.SpecTests`, with their vector files) are everything needed to write
 the four CSS functions LunaDR uses: `Css.Unscramble`, `Css.AttackPattern`, `CssAuthentication.CryptKey` and `CssAuthentication.Unlock`.
 The contract types (`CssKey`, `ICssDrive`, `Css.SectorSize`, `Css.IsScrambled`) are supplied finished.
-An implementation is complete when every spec test passes.
+Those four functions are built from smaller parts, the public methods of `CssParts`, each named below where it is described and each with its own tests,
+so every part can be built and checked on its own before the functions are put together. (The parts are public only for this; they become internal later.)
+An implementation is complete when every spec test passes. Build it in the order of the last section, "Build order".
 
 ## Sources
 - [H] Charles M. Hannum, "A Mathematical Description of the CSS Cipher", https://www.cs.cmu.edu/~dst/DeCSS/Gallery/hannum-pal.html
@@ -47,6 +49,12 @@ Descrambles the sector in place. This is the cipher in [H], restated here.
 `P` is a permutation of the 256 byte values.
 Note for writing scrambled test data: the keystream byte at a position depends only on the key, the seed bytes and the position, not on the sector's other content.
 
+**Parts.**
+- `CssParts.Substitute(b)` is `P(b)`.
+- `CssParts.Keystream(key, seed, keystream)` fills `keystream[n]` with the keystream byte for sector position `0x80 + n` (steps 2 and 3),
+	for as many bytes as the span holds; `seed` is the sector's 5 seed bytes.
+- `Css.Unscramble` is these two parts plus steps 1, 4 and 5.
+
 ## 3. Title-key recovery: `Css.AttackPattern(sector)`
 Tries to find the title key from one scrambled sector alone, by guessing 10 bytes of its plaintext. Returns the key, or null.
 It does not check the scrambling bits; it assumes the sector is scrambled.
@@ -68,6 +76,12 @@ Trying all 2^40 keys is too slow. [S] gives a fast way: with ten known bytes, un
 try all 2^16 values of the 16 free bits of `L`; each one gives `L`'s output bytes, and subtracting them (with carry) from the first keystream bytes
 gives `M`'s output bytes, from which `M` follows; keep a candidate only if it reproduces the remaining keystream bytes, then turn the register
 starting values back into a key by reversing step 2.
+
+**Parts.**
+- `CssParts.GuessPlaintextStart(sector)` is "finding the pattern": the offset of the guessed plaintext, or null.
+- `CssParts.RecoverKey(scrambled, plain, seed)` is "finding the key", given the 10 scrambled bytes at `0x80..0x89`, their 10 guessed plaintext bytes
+	and the sector's 5 seed bytes.
+- `Css.AttackPattern` is the first part, then (unless it gave null) the second.
 
 ## 4. The authentication cipher: `CssAuthentication.CryptKey(keyType, variant, challenge, key)`
 Turns a 10-byte challenge into a 5-byte key, written to `key[0..4]`.
@@ -128,6 +142,15 @@ Six rounds, each one's output the next one's input; the first input is the first
 
 The last round's output is the key.
 
+**Parts.**
+- `CssParts.VariantByte(keyType, variant)` is the variant byte `c` (4.2).
+- `CssParts.AuthKeystream(seed, keystream)` is 4.3: `seed` is the second half of the shuffled challenge, `s[5..9]`; it fills `keystream[0..29]`.
+- `CssParts.AuthF`, `AuthG` and `AuthH` are `F`, `G` and `H` (4.4).
+- `CssParts.AuthRound(input, keystream, variantByte, doubled, fold, output)` is one round: `keystream` is that round's 5 bytes `k[o..o+4]`,
+	`doubled` is "double", and `fold` says whether to finish with `out[4] ⊕= out[0]`.
+- `CssParts.CryptKeyFromShuffled(keyType, variant, shuffled, key)` is all of 4.2 to 4.4, starting from the already shuffled challenge `s`.
+- `CssAuthentication.CryptKey` is the shuffle of 4.1, then `CryptKeyFromShuffled`. The shuffle is not a separate part, since its orders are found by search.
+
 ## 5. Drive authentication: `CssAuthentication.Unlock(drive)`
 Runs the CSS handshake with a drive, then reads the disc key, which makes the drive allow reading scrambled sectors. Returns the 5-byte bus key.
 Throws `IOException` if the drive refuses.
@@ -149,3 +172,22 @@ Everything below is in host order; reverse at the `ICssDrive` calls.
 7. Return the bus key. The session is left open.
 
 If any step after the session started throws, end the session (ignoring an `IOException` from that) and rethrow.
+
+## Build order
+Each test carries a "Stage" trait. Build the stages in order and run each one on its own, e.g. `dotnet test --filter Stage=2.Unscramble`;
+within a stage, build the parts first and the function last, in the order listed.
+
+| Stage (filter value) | Build | Tests, in order |
+|---|---|---|
+| `0.Given` | nothing: the contract types are supplied | `ContractTests`; `IsScrambled_*` |
+| `1.UnlockErrors` | `Unlock`'s session and error handling (section 5, step 1 and the last paragraph); the cipher is not needed yet | `UnlockTests` |
+| `2.Unscramble` | `Substitute`, `Keystream`, then `Unscramble` | `Substitute_*`, `Keystream_*`, `Unscramble_*` (behavior), `Unscramble_GivesTheRecordedSector` (12 vectors) |
+| `3.AttackPattern` | `GuessPlaintextStart`, `RecoverKey`, then `AttackPattern` | `GuessPlaintextStart_*`, `RecoverKey_*`, `AttackPattern_GivesTheRecordedResult` (10 vectors) |
+| `4.CryptKey` | `VariantByte`, `AuthKeystream`, `AuthF`/`AuthG`/`AuthH`, `AuthRound`, `CryptKeyFromShuffled`; then search for the three orders (4.1); then `CryptKey` | `VariantByte_*`, `AuthKeystream_*`, `ByteFunctions_*`, `AuthRound_*`, `CryptKeyFromShuffled_*`, `CryptKey_KeyTypeMatchesAllItsVectors`, `CryptKey_GivesTheRecordedKey` (192 vectors) |
+
+Notes:
+- Stage 1 needs only enough of `Unlock` to handle the drive's refusals; its success path needs `CryptKey`, so finish `Unlock` after stage 4.
+- In stage 3, the four `AttackPattern` vectors that expect "none" also pass with a function that always returns null.
+	They only mean something once the six vectors that expect a key pass too.
+- In stage 4, search for the orders only once every part test passes: the search then finds exactly one order per key type.
+	If it finds none, a part is wrong, not the search.
