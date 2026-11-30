@@ -279,3 +279,7 @@ Output hash identical in all runs (2000 sectors descrambled, 20000 CryptKey call
 - **Plan:** "Implement" and "Bring it back" removed. "Recorded drive exchange" became "Real-drive check" with the end-to-end rip:
 	the replay test now goes into LunaDR rather than to the finished clean side as `handover-2`, and the spec 3 clarification needs no drop (the clean side
 	already has it). Added "Archive css-lib (owner)".
+
+## 2026-11-30 16:53
+- **Archive css-lib: done** (owner): pushed to a remote and archived; the local folder is gone. Final commit `6542e82`, tag `handover` on `0487f03`.
+	The remote URL is still to be recorded here.
