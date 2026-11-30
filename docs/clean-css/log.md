@@ -109,3 +109,19 @@ Reason: keeps each English statement next to the code that implements it. All sp
 	Found along the way: the attack needs the pattern to cover at least two periods plus one byte before 0x80.
 - `cryptkey.txt` and `unscramble.txt` are unchanged (the new file is generated after them). 237 spec tests pass; a corrupted key fails its case with a named message.
 - Steps renumbered (now 1..7).
+
+## 2026-11-30 11:39
+**Step done: prose spec, `docs/clean-css/spec.md`.**
+- Written from public sources, cited: Hannum (descrambling, restated with his PAL equations), Stevenson (the 2^16 key search, suggested, not required),
+	Touretzky's Gallery (DeCSSplus pattern attack, background), Crypto-IT (the authentication key).
+	The authentication cipher is given by role: challenge shuffle, variant byte, two-register keystream, six rounds with three byte functions F, G, H.
+	No table values; no mention of how the functions were found.
+- Two more constants turned out to be formulas (worked out here from the current code, owner's earlier decision covers them):
+	the key type 1 and 2 variant maps move the 5 variant bits (to 1,2,0,4,3 then XOR 0x0A; to 3,2,4,1,0 then XOR 0x12).
+	The only non-formula data left is the three 10-byte challenge orders (spec 4.1); flagged for the owner's review step.
+- The spec fixes LunaDR's host challenge at 00 01 .. 09 (the current code's choice), so recorded handshakes can be replayed exactly.
+- **Completeness check:** a throwaway implementation written from the spec text alone (scratchpad, never committed, dirty side) matched
+	all 192 CryptKey and 12 Unscramble vectors, the pattern rule on all 10 AttackPattern vectors, and the real Unlock (same bus key, same drive traffic)
+	with a simulated drive for variants 0, 7, 19, 31. All on the first run.
+	Limit: the AttackPattern key search itself was not reimplemented; for the success vectors the check confirms the rule's guess is the true plaintext.
+- Steps renumbered (now 1..6).

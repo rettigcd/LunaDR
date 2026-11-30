@@ -19,6 +19,12 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 	`cryptkey.txt`: 192 vectors, all 3 key types × 32 variants × 2 challenges. `unscramble.txt`: 12 made-up packs (no disc data), various streams, keys and seeds.
 	`attackpattern.txt`: 10 made-up scrambled sectors, 6 where the attack recovers the key they were made with (periods 1 to 40),
 	4 where it must give none (no pattern, too few repeats, a pattern the plaintext does not continue). One test case per vector.
+- **Prose spec:** [spec.md](spec.md), from public sources (Hannum, Stevenson, Touretzky's Gallery, Crypto-IT), cited.
+	Covers sectors, descrambling (Hannum's construction), the pattern attack (exact pattern rule; the key search method left open, [S] suggested),
+	`CryptKey` (challenge shuffle, variant byte, keystream, six rounds with three byte functions given by role) and `Unlock` (steps, wire byte order, errors).
+	Checked complete: a throwaway implementation written from the spec alone (scratchpad, never committed) matches all 192 `CryptKey` and 12 `Unscramble`
+	vectors, the pattern rule on all 10 `AttackPattern` vectors, and the real `Unlock`'s bus key and drive traffic for 4 variants.
+	The only data in it that is not a formula or a cited constant: the three 10-byte challenge orders (section 4.1).
 - **No CSS table needs to cross the wall as copied data** (search done; details and sources in the log, 2026-11-30):
 	- Tab1 = Charles Hannum's published 8-gate "PAL" equations ("A Mathematical Description of the CSS Cipher", in Touretzky's Gallery); checked, all 256 entries.
 	- Tab2..Tab5: one-line formulas (already marked in `CssTables.cs`).
@@ -52,37 +58,31 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 	the real-disc check is the end-to-end rip in "Bring it back". This keeps movie data out of the repo and the hand-over.
 - **Tables cross the wall as formulas, never as values.**
 	Tab1 as Hannum's equations (cited); the rest as the formulas in Status, including the CryptTab formulas worked out here (owner's decision).
+	Each formula is presented by its role (e.g. "the authentication cipher's substitution function"), not by how it was found:
+	no mention of the masked GPL tables; that history stays in the log, on the dirty side. No table values anywhere in the hand-over, tests included.
 - **What crosses the wall:** the contract (signatures plus rewritten doc comments), the prose spec, the spec tests and their vectors,
 	the public sources the spec cites, and the table formulas.
 	Not: libdvdcss, css-auth, the three files, LunaDR's git history, or web searches for libdvdcss.
 
 ## Next steps
-1. **Prose spec (dirty side).**
-	Write `docs/clean-css/spec.md` from public sources (e.g. Frank Stevenson's 1999 "Cryptanalysis of Contents Scrambling System",
-	Hannum's "A Mathematical Description of the CSS Cipher"), citing them: the two LFSRs, how a key seeds them, how their outputs combine,
-	the substitution step, the known-plaintext key recovery, and the authentication handshake's message order.
-	Give every table as a formula (see Status). Describe behavior; do not paraphrase libdvdcss code.
-	- Include the wire byte order: the drive takes and returns challenges and keys with their bytes reversed (to be confirmed by the step 2 recordings).
-	- Present each formula by its role (e.g. "the authentication cipher's substitution function"), not by how it was found:
-		no mention of the masked GPL tables (`T1^~T2` and so on); that history stays in the log, on the dirty side.
-	- No table values anywhere in the hand-over, tests included: spec tests check behavior with the known-answer vectors,
-		plus small checks of single formula values (e.g. the linear function maps 0x01 to 0x81), never a full table.
-2. **Recorded drive exchange (dirty side).**
+1. **Recorded drive exchange (dirty side).**
 	Add a probe command that records one `Unlock` handshake with a real drive (every `ICssDrive` call and its bytes) to a file.
 	A scripted fake `ICssDrive` replays it in a spec test: `Unlock` must send exactly the recorded challenge responses and return the recorded bus key.
 	Record several drives if possible. (The no-free-AGID retry is already covered by a scripted case.)
-	Then check the recordings against the handshake order in `spec.md` (step 1, written before any recording existed):
+	Then check the recordings against `spec.md` section 5 (written before any recording existed), in particular the wire byte order:
 	if a real drive shows a detail the public sources left out, update the spec.
-3. **Review the hand-over package (owner).**
+	The spec fixes the host challenge (`00 01 .. 09`), so a replay can require the exact bytes sent.
+2. **Review the hand-over package (owner).**
 	Check that nothing in it is copied or paraphrased from libdvdcss or css-auth.
-4. **Set up the clean repo.**
+	Decide on the three 10-byte challenge orders in `spec.md` 4.1, the one piece of non-formula data in it (small protocol facts, but data).
+3. **Set up the clean repo.**
 	A new repository (not a branch: git history holds the GPL files) with the contract, stubs that throw `NotImplementedException`,
 	the spec tests (failing), the vectors, `spec.md` and the cited sources.
-5. **Implement (clean side).** Until all spec tests pass.
-6. **Bring it back (dirty side).**
+4. **Implement (clean side).** Until all spec tests pass.
+5. **Bring it back (dirty side).**
 	Replace the three files with the clean ones, run the spec tests and the full suite in LunaDR, rip a CSS disc end to end and compare with MakeMKV's output.
 	Remove the LICENSE NOTE blocks, and record in the log who the clean side was, what it received, and the clean repo's final commit.
-7. **License change (owner).** Update `LICENSE`, `README.md` and the initial plan's license line.
+6. **License change (owner).** Update `LICENSE`, `README.md` and the initial plan's license line.
 	Commits before the swap stay GPL.
 
 ## Open questions
