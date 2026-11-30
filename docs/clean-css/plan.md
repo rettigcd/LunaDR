@@ -41,7 +41,8 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 	Callers: `TitleKeyFinder`, `TitleSectorReader`, `WindowsCssDrive`, and the probe (`CssProbe`, `Program`).
 - **Spec tests are written Given / When / Then.**
 	Each test has three commented sections, each an English sentence followed by its code:
-	`// Given` the precondition, `// When` the action, `// Then` the end state. Read alone, the comments state the behavior.
+	`// Given:` the precondition, `// When:` the action, `// Then:` the end state. Read alone, the comments state the behavior.
+	Each further precondition or check gets its own `// And:` line, placed right above the code it describes (e.g. one per assertion).
 - **Tables cross the wall as formulas, never as values.**
 	Tab1 as Hannum's equations (cited); the rest as the formulas in Status, including the CryptTab formulas worked out here (owner's decision).
 - **What crosses the wall:** the contract (signatures plus rewritten doc comments), the prose spec, the spec tests and their vectors,

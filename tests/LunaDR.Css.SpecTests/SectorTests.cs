@@ -9,25 +9,25 @@ public class SectorTests {
 	[InlineData(2)]
 	[InlineData(3)]
 	public void IsScrambled_WhenScramblingBitsSet(int scrambling) {
-		// Given a video pack whose PES_scrambling_control bits are not zero.
+		// Given: a video pack whose PES_scrambling_control bits are not zero.
 		var sector = Sectors.Pack(scrambling: scrambling);
 
-		// When we ask whether it is scrambled.
+		// When: we ask whether it is scrambled.
 		bool scrambled = Css.IsScrambled(sector);
 
-		// Then it is.
+		// Then: it is.
 		Assert.True(scrambled);
 	}
 
 	[Fact]
 	public void IsScrambled_NotWhenScramblingBitsClear() {
-		// Given a video pack whose PES_scrambling_control bits are zero.
+		// Given: a video pack whose PES_scrambling_control bits are zero.
 		var sector = Sectors.Pack(scrambling: 0);
 
-		// When we ask whether it is scrambled.
+		// When: we ask whether it is scrambled.
 		bool scrambled = Css.IsScrambled(sector);
 
-		// Then it is not.
+		// Then: it is not.
 		Assert.False(scrambled);
 	}
 
@@ -36,13 +36,13 @@ public class SectorTests {
 	[InlineData(0xBE)]   // padding
 	[InlineData(0xBF)]   // private stream 2 (navigation)
 	public void IsScrambled_NeverForPacketsCssLeavesClear(int streamId) {
-		// Given a pack of a kind CSS never scrambles (system header, padding or navigation), even with its scrambling bits set.
+		// Given: a pack of a kind CSS never scrambles (system header, padding or navigation), even with its scrambling bits set.
 		var sector = Sectors.Pack((byte)streamId, scrambling: 1);
 
-		// When we ask whether it is scrambled.
+		// When: we ask whether it is scrambled.
 		bool scrambled = Css.IsScrambled(sector);
 
-		// Then it is not.
+		// Then: it is not.
 		Assert.False(scrambled);
 	}
 
@@ -50,63 +50,64 @@ public class SectorTests {
 	[InlineData(0xC0)]   // MPEG audio
 	[InlineData(0xBD)]   // private stream 1 (AC3, DTS, LPCM, subpictures)
 	public void IsScrambled_ForOtherStreams(int streamId) {
-		// Given an audio or private stream 1 pack with its scrambling bits set.
+		// Given: an audio or private stream 1 pack with its scrambling bits set.
 		var sector = Sectors.Pack((byte)streamId, scrambling: 1);
 
-		// When we ask whether it is scrambled.
+		// When: we ask whether it is scrambled.
 		bool scrambled = Css.IsScrambled(sector);
 
-		// Then it is.
+		// Then: it is.
 		Assert.True(scrambled);
 	}
 
 	[Fact]
 	public void IsScrambled_NotWithoutPackHeader() {
-		// Given a sector with its scrambling bits set but no pack header (it does not start with 00 00 01 BA).
+		// Given: a sector with its scrambling bits set but no pack header (it does not start with 00 00 01 BA).
 		var sector = Sectors.Pack(scrambling: 1);
 		sector[3] = 0xBB;
 
-		// When we ask whether it is scrambled.
+		// When: we ask whether it is scrambled.
 		bool scrambled = Css.IsScrambled(sector);
 
-		// Then it is not.
+		// Then: it is not.
 		Assert.False(scrambled);
 	}
 
 	[Fact]
 	public void Unscramble_LeavesClearSectorUntouched() {
-		// Given a pack whose scrambling bits are zero.
+		// Given: a pack whose scrambling bits are zero.
 		var sector = Sectors.Pack(scrambling: 0);
 		var before = (byte[])sector.Clone();
 
-		// When it is descrambled with any key.
+		// When: it is descrambled with any key.
 		Css.Unscramble(AnyKey, sector);
 
-		// Then no byte has changed.
+		// Then: no byte has changed.
 		Assert.Equal(before, sector);
 	}
 
 	[Fact]
 	public void Unscramble_ClearsScramblingBits_AndKeepsTheFirst128Bytes() {
-		// Given a scrambled pack.
+		// Given: a scrambled pack.
 		var sector = Sectors.Pack(scrambling: 1);
 		var before = (byte[])sector.Clone();
 
-		// When it is descrambled.
+		// When: it is descrambled.
 		Css.Unscramble(AnyKey, sector);
 
-		// Then its scrambling bits are zero, the first 128 bytes are otherwise unchanged (CSS never scrambles them),
-		// and the rest of the sector has changed.
+		// Then: its scrambling bits are zero.
 		Assert.Equal(0, sector[0x14] & 0x30);
+		// And: apart from those bits, the first 128 bytes are unchanged (CSS never scrambles them).
 		before[0x14] &= 0xCF;
 		Assert.Equal(before.AsSpan(0, 0x80).ToArray(), sector.AsSpan(0, 0x80).ToArray());
+		// And: the rest of the sector has changed.
 		Assert.NotEqual(before.AsSpan(0x80).ToArray(), sector.AsSpan(0x80).ToArray());
 	}
 
 	[Fact]
 	public void Unscramble_DependsOnKeyAndSeedBytes() {
-		// Given the same scrambled pack four times: with a key, with the same key again, with a key differing in one byte,
-		// and with the first key on a copy of the pack whose byte 0x54 (one of the seed bytes 0x54..0x58) differs.
+		// Given: a scrambled pack, a key, a second key differing from it in one byte,
+		// and a copy of the pack whose byte 0x54 (one of the seed bytes 0x54..0x58) differs.
 		static byte[] Descrambled(CssKey key, byte seed54) {
 			var s = Sectors.Pack();
 			s[0x54] = seed54;
@@ -114,15 +115,17 @@ public class SectorTests {
 			return s.AsSpan(0x80).ToArray();
 		}
 
-		// When each is descrambled.
+		// When: the pack is descrambled with the key twice, with the second key, and the copy with the key.
 		var first = Descrambled(AnyKey, 0x10);
 		var again = Descrambled(AnyKey, 0x10);
 		var otherKey = Descrambled(new CssKey(1, 2, 3, 4, 6), 0x10);
 		var otherSeed = Descrambled(AnyKey, 0x11);
 
-		// Then the same key and seed give the same result, and a change in either the key or the seed bytes gives a different one.
+		// Then: the same key and seed bytes give the same result.
 		Assert.Equal(first, again);
+		// And: a different key gives a different result.
 		Assert.NotEqual(first, otherKey);
+		// And: different seed bytes give a different result.
 		Assert.NotEqual(first, otherSeed);
 	}
 }
