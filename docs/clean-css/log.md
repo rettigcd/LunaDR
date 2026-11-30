@@ -195,3 +195,7 @@ Passes: tag the first commit `handover`. Fails: delete the repo, fix the package
 - The cited sources are links, not copies (copying third-party pages into the repo was not needed). The plan said "the cited sources"; noted here.
 - Before copying, reworded one test comment that said the handshake scripts were made "with the current code" (unclear outside LunaDR).
 - Checked: builds; the 15 stage-0 tests and the 2 vector-file checks pass; the other 279 fail on the stubs.
+
+## 2026-11-30 13:38
+**Step done: owner's review of the clean repo passed** ("it looks good"). Tagged the first commit of css-lib, `0487f03`, as `handover`
+(annotated tag). The clean side may start. Steps renumbered (now 1..4).

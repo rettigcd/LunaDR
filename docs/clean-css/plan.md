@@ -8,8 +8,8 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 
 ## Status
 - Work is on the `clean-css` branch.
-- **The clean repo is set up**, waiting for the owner's review: `c:\Users\Christopher.Rettig\src\rettigcd\css-lib` (local only, no remote),
-	made with `git init`; one commit `0487f03`, untagged. It holds the contract files (copied), new stubs for `Css`, `CssAuthentication` and `CssParts`
+- **The clean repo is handed over**: `c:\Users\Christopher.Rettig\src\rettigcd\css-lib` (local only, no remote), made with `git init`;
+	its first commit `0487f03` passed the owner's review and is tagged `handover`. The clean side may start. It holds the contract files (copied), new stubs for `Css`, `CssAuthentication` and `CssParts`
 	(signatures and new doc comments only), `docs/spec.md`, the spec tests and vectors (copied unchanged), `.editorconfig`, a `.gitignore`
 	without LunaDR's lines, `README.md`, an empty `docs/log.md`, and `CLAUDE.md` with the clean side's rules
 	(the wall: nothing outside the folder, no CSS implementation of any kind, only the three cited pages and not the rest of Touretzky's Gallery,
@@ -86,26 +86,22 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 	Not: libdvdcss, css-auth, the three files, LunaDR's git history, or web searches for libdvdcss.
 
 ## Next steps
-1. **Review the set-up repo (owner).** `c:\Users\Christopher.Rettig\src\rettigcd\css-lib`, one commit (`0487f03`), untagged.
-	Check that nothing in it is copied or paraphrased from libdvdcss or css-auth, and that its rules (`CLAUDE.md`) are right.
-	- Passes: tag the first commit `handover`; the clean side can start.
-	- Fails: delete the repo, fix the package here, and set it up again from scratch (nothing to undo on the clean side, since it has not started).
+1. **Implement (clean side).** In `css-lib`, until all spec tests pass, stage by stage (`spec.md`, "Build order"), following its `CLAUDE.md`.
 	From the `handover` tag on, the clean repo keeps every commit, including the clean side's working notes (no squash, rebase or force-push),
 	and after "Bring it back" it is archived read-only (LunaDR's log records its URL and final commit). LunaDR's own history stays as it is.
-2. **Implement (clean side).** Until all spec tests pass, stage by stage (`spec.md`, "Build order").
-3. **Recorded drive exchange (dirty side; needs a CSS disc in a drive; can happen any time before "Bring it back").**
+2. **Recorded drive exchange (dirty side; needs a CSS disc in a drive; can happen any time before "Bring it back").**
 	Add a probe command that records one `Unlock` handshake with a real drive (every `ICssDrive` call and its bytes) to a file.
 	A spec test replays it, like the scripted handshakes of `HandshakeTests`: `Unlock` must send exactly the recorded bytes and return the recorded bus key.
 	Record several drives if possible.
 	Then check the recordings against `spec.md` section 5 (written before any recording existed), in particular the wire byte order:
 	if a real drive shows a detail the public sources left out, update the spec.
 	The recordings, their replay test and any spec correction go to the clean repo as a second, tagged drop (`handover-2`), recorded in this log.
-4. **Bring it back (dirty side).**
+3. **Bring it back (dirty side).**
 	Replace the three files with the clean ones, run the spec tests and the full suite in LunaDR, rip a CSS disc end to end and compare with MakeMKV's output.
 	Remove the LICENSE NOTE blocks, and record in the log who the clean side was, what it received, and the clean repo's final commit.
 	Then make `CssParts` internal and move the part tests (`PartTests`) to `LunaDR.Core.Tests`, which can see internals;
 	the public interface is then exactly what it was before the clean-room work.
-5. **License change (owner).** Update `LICENSE`, `README.md` and the initial plan's license line.
+4. **License change (owner).** Update `LICENSE`, `README.md` and the initial plan's license line.
 	Commits before the swap stay GPL.
 
 ## Open questions
