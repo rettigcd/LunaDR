@@ -37,6 +37,29 @@ public class KnownAnswerTests {
 		Assert.Equal(expectedKeyHex, Convert.ToHexString(key));
 	}
 
+	[Theory]
+	[InlineData(0)]
+	[InlineData(1)]
+	[InlineData(2)]
+	public void CryptKey_KeyTypeMatchesAllItsVectors(int keyType) {
+		// Given: every vector for one key type (32 variants, 2 challenges each).
+		// A key type's challenge byte order is found from these vectors (spec 4.1), and exactly one order fits them all,
+		// so this test failing alone, for one key type, most likely means that key type's order is wrong.
+		var vectors = Vectors.Read("cryptkey.txt").Where(v => int.Parse(v[0]) == keyType).ToList();
+
+		// When: CryptKey is run on each of them.
+		var wrong = vectors.Where(v => {
+			var key = new byte[5];
+			CssAuthentication.CryptKey(keyType, int.Parse(v[1]), Convert.FromHexString(v[2]), key);
+			return Convert.ToHexString(key) != v[3];
+		}).Select(v => $"variant {v[1]}, challenge {v[2]}").ToList();
+
+		// Then: there are 64 of them.
+		Assert.Equal(64, vectors.Count);
+		// And: every one gives its recorded key.
+		Assert.True(wrong.Count == 0, $"Key type {keyType}: {wrong.Count} of {vectors.Count} vectors give a different key, e.g. {wrong.FirstOrDefault()}.");
+	}
+
 	[Fact]
 	public void CryptKey_VectorsCoverEveryKeyTypeAndVariant() {
 		// Given: the CryptKey vector file.

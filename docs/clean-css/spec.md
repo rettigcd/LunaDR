@@ -73,13 +73,13 @@ starting values back into a key by reversing step 2.
 Turns a 10-byte challenge into a 5-byte key, written to `key[0..4]`.
 `keyType` is 0 (key 1: the drive's answer to the host's challenge), 1 (key 2: the host's answer to the drive's challenge) or 2 (the bus key).
 `variant` is 0..31.
-It is built from the same kind of two-register keystream as section 2 [C], followed by five rounds of substitution.
+It is built from the same kind of two-register keystream as section 2 [C], followed by six rounds of substitution.
 
-**4.1 Shuffle the challenge.** `s[i] = challenge[order[i]]` for i = 0..9, with the order for the key type:
-
-	key type 0:  1 3 0 7 5 2 9 6 4 8
-	key type 1:  6 1 9 3 8 5 7 4 0 2
-	key type 2:  4 0 3 5 7 2 8 6 1 9
+**4.1 Shuffle the challenge.** `s[i] = challenge[order[i]]` for i = 0..9, where `order` is a fixed ordering of the ten positions 0..9,
+one for each key type. The three orders are not given here: find each one from the `CryptKey` vectors.
+With everything else in this section implemented, try all 10! = 3,628,800 orderings for a key type and keep the one that reproduces all 64 of
+that key type's vectors. Exactly one ordering does, for each key type (checked); the search takes seconds.
+Then build the three orders into `CryptKey`. The test `CryptKey_KeyTypeMatchesAllItsVectors` checks each key type's result.
 
 **4.2 Variant byte.** First map the variant `v` for key types 1 and 2 (key type 0 uses `v` as it is):
 - key type 1: move bits 0, 1, 2, 3, 4 of `v` to bits 1, 2, 0, 4, 3, then XOR with `0x0A`;

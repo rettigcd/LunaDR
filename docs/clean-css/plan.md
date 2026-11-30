@@ -12,19 +12,22 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 	(`Css.SectorSize`, `Css.IsScrambled`; `Css` is a partial class so callers did not change). All written new, with new doc comments.
 - The three GPL files are in use and hold only the CSS logic.
 - **Spec tests:** `tests/LunaDR.Css.SpecTests` (in `LunaDR.slnx`, namespace `LunaDR.CssSpecTests`) uses only the public contract and is not given internals
-	(a test checks that). 237 tests, written Given / When / Then, no disc needed: `CssKey`, `IsScrambled`, what `Unscramble` visibly does
+	(a test checks that). 240 tests, written Given / When / Then, no disc needed: `CssKey`, `IsScrambled`, what `Unscramble` visibly does
 	(clear sectors untouched, first 128 bytes kept, scrambling bits cleared, output depends on key and seed bytes), `Unlock`'s drive-error handling
 	with a fake drive (refusal ends the session; no free AGID: end AGIDs 0..3 and retry), and the known-answer vectors below.
 - **Known-answer vectors (in the repo):** `tests/LunaDR.Css.SpecTests/Vectors/`, written by probe `cssvectors` from the current code (same bytes every run).
 	`cryptkey.txt`: 192 vectors, all 3 key types × 32 variants × 2 challenges. `unscramble.txt`: 12 made-up packs (no disc data), various streams, keys and seeds.
 	`attackpattern.txt`: 10 made-up scrambled sectors, 6 where the attack recovers the key they were made with (periods 1 to 40),
-	4 where it must give none (no pattern, too few repeats, a pattern the plaintext does not continue). One test case per vector.
+	4 where it must give none (no pattern, too few repeats, a pattern the plaintext does not continue). One test case per vector,
+	plus one summary test per `CryptKey` key type (a wrong challenge order shows up as exactly one named failure; checked by breaking key type 2's order).
+	Key type 2 (the bus key) is checked only by these vectors: no real drive checks it, and LunaDR does not use the bus key.
 - **Prose spec:** [spec.md](spec.md), from public sources (Hannum, Stevenson, Touretzky's Gallery, Crypto-IT), cited.
 	Covers sectors, descrambling (Hannum's construction), the pattern attack (exact pattern rule; the key search method left open, [S] suggested),
 	`CryptKey` (challenge shuffle, variant byte, keystream, six rounds with three byte functions given by role) and `Unlock` (steps, wire byte order, errors).
 	Checked complete: a throwaway implementation written from the spec alone (scratchpad, never committed) matches all 192 `CryptKey` and 12 `Unscramble`
 	vectors, the pattern rule on all 10 `AttackPattern` vectors, and the real `Unlock`'s bus key and drive traffic for 4 variants.
-	The only data in it that is not a formula or a cited constant: the three 10-byte challenge orders (section 4.1).
+	It contains no data that is not a formula or a cited constant. The three challenge orders are not given:
+	the clean side finds them by searching all 10! orderings against the vectors (exactly one fits per key type, checked; about 2 s each).
 - **No CSS table needs to cross the wall as copied data** (search done; details and sources in the log, 2026-11-30):
 	- Tab1 = Charles Hannum's published 8-gate "PAL" equations ("A Mathematical Description of the CSS Cipher", in Touretzky's Gallery); checked, all 256 entries.
 	- Tab2..Tab5: one-line formulas (already marked in `CssTables.cs`).
@@ -73,9 +76,7 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 	if a real drive shows a detail the public sources left out, update the spec.
 	The spec fixes the host challenge (`00 01 .. 09`), so a replay can require the exact bytes sent.
 2. **Review the hand-over package (owner).**
-	Check that nothing in it is copied or paraphrased from libdvdcss or css-auth.
-	Decide on the three 10-byte challenge orders in `spec.md` 4.1, the one piece of non-formula data in it (small protocol facts, but data).
-3. **Set up the clean repo.**
+	Check that nothing in it is copied or paraphrased from libdvdcss or css-auth.3. **Set up the clean repo.**
 	A new repository (not a branch: git history holds the GPL files) with the contract, stubs that throw `NotImplementedException`,
 	the spec tests (failing), the vectors, `spec.md` and the cited sources.
 4. **Implement (clean side).** Until all spec tests pass.

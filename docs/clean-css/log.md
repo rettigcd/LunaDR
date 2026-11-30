@@ -125,3 +125,16 @@ Reason: keeps each English statement next to the code that implements it. All sp
 	with a simulated drive for variants 0, 7, 19, 31. All on the first run.
 	Limit: the AttackPattern key search itself was not reimplemented; for the success vectors the check confirms the rule's guess is the true plaintext.
 - Steps renumbered (now 1..6).
+
+## 2026-11-30 11:54
+**Correction to the 11:39 entry (prose spec):** that entry called the three 10-byte challenge orders "non-formula data" but did not say where they came from.
+They were copied from the current GPL code (`PermChallenge` in `CssAuthentication.cs`, from libdvdcss / css-auth), not derived and not from a public source.
+**Decision (owner): the orders do not cross the wall; the clean side finds them from the vectors** (option 1 of three:
+the others were looking for a public source, or keeping them as small protocol facts). Reason: it does not depend on what someone else published.
+- Uniqueness checked first (scratchpad, spec-only CryptKey with the order as a parameter): of all 3,628,800 orderings per key type,
+	exactly one reproduces all 64 of that key type's vectors, the current one; about 2 s per key type.
+- `spec.md` 4.1 now says how to find them, in place of the three lists. Also fixed there: "five rounds" should have been six.
+- New test `CryptKey_KeyTypeMatchesAllItsVectors`, one case per key type, so a wrong order is one clearly named failure.
+	Checked by swapping two entries of key type 2's order in the current code: only that case (and its 64 per-vector cases) failed; code restored.
+- Noted: key type 2 (bus key) is checked only by the vectors; a real drive never checks it and LunaDR does not use the bus key.
+- The open review point about the orders is removed from the review step. 240 spec tests pass.
