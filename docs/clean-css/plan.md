@@ -12,7 +12,7 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 	(`Css.SectorSize`, `Css.IsScrambled`; `Css` is a partial class so callers did not change). All written new, with new doc comments.
 - The three GPL files are in use and hold only the CSS logic.
 - **Spec tests:** `tests/LunaDR.Css.SpecTests` (in `LunaDR.slnx`, namespace `LunaDR.CssSpecTests`) uses only the public contract and is not given internals
-	(a test checks that). 20 tests, no vectors or disc needed yet: `CssKey`, `IsScrambled`, what `Unscramble` visibly does
+	(a test checks that). 21 tests, written Given / When / Then, no vectors or disc needed yet: `CssKey`, `IsScrambled`, what `Unscramble` visibly does
 	(clear sectors untouched, first 128 bytes kept, scrambling bits cleared, output depends on key and seed bytes), and `Unlock`'s drive-error handling
 	with a fake drive (refusal ends the session; no free AGID: end AGIDs 0..3 and retry).
 - **No CSS table needs to cross the wall as copied data** (search done; details and sources in the log, 2026-11-30):
@@ -39,6 +39,9 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 	`CssKey`, `ICssDrive`, `SectorSize` and `IsScrambled` are given to the clean side as finished code (MPEG and drive-command facts, no CSS logic);
 	it writes `Unscramble`, `AttackPattern`, `Unlock` and `CryptKey`.
 	Callers: `TitleKeyFinder`, `TitleSectorReader`, `WindowsCssDrive`, and the probe (`CssProbe`, `Program`).
+- **Spec tests are written Given / When / Then.**
+	Each test has three commented sections, each an English sentence followed by its code:
+	`// Given` the precondition, `// When` the action, `// Then` the end state. Read alone, the comments state the behavior.
 - **Tables cross the wall as formulas, never as values.**
 	Tab1 as Hannum's equations (cited); the rest as the formulas in Status, including the CryptTab formulas worked out here (owner's decision).
 - **What crosses the wall:** the contract (signatures plus rewritten doc comments), the prose spec, the spec tests and their vectors,

@@ -73,3 +73,8 @@ Reason: describing the masking, or shipping full tables, would carry libdvdcss's
 - Namespace is `LunaDR.CssSpecTests`: `LunaDR.Css.SpecTests` would create a namespace `LunaDR.Css` that hides the `Css` class.
 - Found while reading `Unlock` for the tests: the drive takes and returns challenges and keys byte-reversed. Added to the prose spec step, to be confirmed by recordings.
 - `IsScrambled` vectors dropped from the vectors step (covered by synthetic sectors); the AGID retry no longer needs its own recording. Steps renumbered (now 1..8).
+
+## 2026-11-30 10:28
+**Decision (owner): spec tests are written Given / When / Then.** Each test has three commented sections, each an English sentence followed by its code:
+the precondition (Given), the action (When) and the end state (Then). Reason: read alone, the comments state the behavior in plain English, which suits an executable spec.
+The existing spec tests were rewritten that way; `CssKey_ZeroAndToString` was split into `CssKey_IsZero` and `CssKey_ToString` (one action each), so there are now 21.
