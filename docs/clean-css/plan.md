@@ -90,6 +90,12 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 3. **Set up the clean repo.**
 	A new repository (not a branch: git history holds the GPL files) with the contract, stubs that throw `NotImplementedException`
 	(the four functions and every `CssParts` part), the spec tests (failing), the vectors, `spec.md` and the cited sources.
+	Its history is the clean-room evidence, so:
+	- Start it with `git init`, never as a clone or branch of LunaDR (LunaDR's history holds the GPL files).
+	- The first commit is exactly the hand-over package; tag it `handover`.
+	- Keep every later commit, including the clean side's working notes (e.g. the order search and dead ends): no squash, rebase or force-push.
+	- After "Bring it back", archive the repo read-only; LunaDR's log records its URL and final commit, which is only useful while the repo exists.
+	LunaDR's own history stays as it is (commits before the swap stay GPL either way).
 4. **Implement (clean side).** Until all spec tests pass, stage by stage (`spec.md`, "Build order").
 5. **Bring it back (dirty side).**
 	Replace the three files with the clean ones, run the spec tests and the full suite in LunaDR, rip a CSS disc end to end and compare with MakeMKV's output.

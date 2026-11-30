@@ -159,3 +159,9 @@ after the swap they become internal and their tests move to `LunaDR.Core.Tests` 
 	`spec.md` gained a Parts list per section and a "Build order" section (stages, test order, and two warnings: the "none" AttackPattern vectors pass
 	with a function that always returns null; search for the orders only once every part passes).
 - Fixed in the plan: steps 2 and 3 had been run together on one line by an earlier edit.
+
+## 2026-11-30 13:02
+**Question answered:** does the new clean repo need to preserve commit history? Answer: LunaDR's history must stay out of it (it holds the GPL files),
+but the clean repo's own history must be kept untouched, as the clean-room evidence. Added to "Set up the clean repo" (owner's request):
+start with `git init`; first commit = the hand-over package, tagged `handover`; keep every later commit including working notes, never rewrite;
+archive read-only after the swap. Bringing the code back needs only the files plus the clean repo's URL and final commit.
