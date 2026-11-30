@@ -79,17 +79,21 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 	Not: libdvdcss, css-auth, the three files, LunaDR's git history, or web searches for libdvdcss.
 
 ## Next steps
-1. **Review the hand-over package (owner).**
-	Check that nothing in it is copied or paraphrased from libdvdcss or css-auth.
-2. **Set up the clean repo.**
+1. **Set up the clean repo (dirty side).**
 	A new repository (not a branch: git history holds the GPL files) with the contract, stubs that throw `NotImplementedException`
 	(the four functions and every `CssParts` part), the spec tests (failing), the vectors, `spec.md` and the cited sources.
 	Its history is the clean-room evidence, so:
 	- Start it with `git init`, never as a clone or branch of LunaDR (LunaDR's history holds the GPL files).
-	- The first commit is exactly the hand-over package; tag it `handover`.
-	- Keep every later commit, including the clean side's working notes (e.g. the order search and dead ends): no squash, rebase or force-push.
+	- The first commit is exactly the hand-over package, untagged until the review passes.
+	- No clean-side work starts before the review passes.
+	- From the `handover` tag on, keep every commit, including the clean side's working notes (e.g. the order search and dead ends):
+		no squash, rebase or force-push.
 	- After "Bring it back", archive the repo read-only; LunaDR's log records its URL and final commit, which is only useful while the repo exists.
 	LunaDR's own history stays as it is (commits before the swap stay GPL either way).
+2. **Review the set-up repo (owner).**
+	Check that nothing in it is copied or paraphrased from libdvdcss or css-auth.
+	- Passes: tag the first commit `handover`; the clean side can start.
+	- Fails: delete the repo, fix the package here, and set it up again from scratch (nothing to undo on the clean side, since it has not started).
 3. **Implement (clean side).** Until all spec tests pass, stage by stage (`spec.md`, "Build order").
 4. **Recorded drive exchange (dirty side; needs a CSS disc in a drive; can happen any time before "Bring it back").**
 	Add a probe command that records one `Unlock` handshake with a real drive (every `ICssDrive` call and its bytes) to a file.

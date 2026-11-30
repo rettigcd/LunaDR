@@ -177,3 +177,8 @@ Answer: yes; only `Unlock`'s success path uses it, and that can be tested now wi
 - Steps reordered: review, set up the clean repo, implement, then the recorded drive exchange (any time before "Bring it back"),
 	whose replay test and any spec correction go to the clean repo as a second drop tagged `handover-2`.
 - `spec.md` Build order gained stage `5.Unlock`. 296 spec tests pass.
+
+## 2026-11-30 13:24
+**Decision (owner): set up the clean repo first, then the owner reviews it** (steps 1 and 2 swapped). Reason: easier to review the real repo than a plan of it.
+Rollback rule: the package is committed but left untagged, and no clean-side work starts until the review passes.
+Passes: tag the first commit `handover`. Fails: delete the repo, fix the package in LunaDR, and set it up again; nothing to undo on the clean side.
