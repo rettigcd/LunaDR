@@ -317,3 +317,6 @@ Output hash identical in all runs (2000 sectors descrambled, 20000 CryptKey call
 Without a license all rights are reserved, so a permissive license was needed. Choices offered: the Unlicense, 0BSD, MIT, CC0. Owner chose **the Unlicense**
 (public-domain dedication with a fallback license; no conditions, not even keeping a notice).
 - `LICENSE` now holds the Unlicense text; README's License section, the initial plan's license decision and this plan's Status say so.
+
+## 2026-12-01 07:47
+**License changed from the Unlicense to MIT** (owner). Details in the initial log (`docs/initial/log.md`).

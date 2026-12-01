@@ -866,3 +866,7 @@ Comments only; the tables are unchanged and still copied from libdvdcss, so the 
 ## 2026-11-30 08:11
 **Moved `current-plan.md` and `log.md` into `docs/initial/`** (owner's request).
 Updated the links to them in `CLAUDE.md`, `README.md` and `docs/makemkv-feature-gap.md`, and the relative links inside both files so they still resolve (in the log only the link paths changed, no entry text).
+
+## 2026-12-01 07:47
+**Decision (owner):** the license is now MIT, replacing the Unlicense (no reason recorded).
+`LICENSE`, the README License section and the license lines in both plans (here and `docs/clean-css/plan.md`) say so. Commits before the CSS swap stay GPL.
