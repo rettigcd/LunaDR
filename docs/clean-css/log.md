@@ -311,3 +311,9 @@ Output hash identical in all runs (2000 sectors descrambled, 20000 CryptKey call
 - Checked first that nothing else in the tree needs the GPL: the log records only the CSS code as ported; the Blu-ray code reads libaacs's key-file format
 	(KEYDB.cfg) and follows its documented layout, which is not a port. Only `LICENSE` and the README mentioned the GPL.
 - Last step done: the clean-room plan has no next steps and no open questions left.
+
+## 2026-11-30 21:39
+**Correction of the 21:35 entry** (owner): "no license" meant no restrictions on how people use LunaDR, not that no one may use it.
+Without a license all rights are reserved, so a permissive license was needed. Choices offered: the Unlicense, 0BSD, MIT, CC0. Owner chose **the Unlicense**
+(public-domain dedication with a fallback license; no conditions, not even keeping a notice).
+- `LICENSE` now holds the Unlicense text; README's License section, the initial plan's license decision and this plan's Status say so.

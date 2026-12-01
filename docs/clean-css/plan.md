@@ -8,7 +8,7 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 
 ## Status
 - Work is on the `clean-css` branch.
-- **License: none for now** (owner): `LICENSE` (GPL v2) removed, README says all rights reserved. Commits before the swap stay GPL.
+- **License: the Unlicense** (owner: no restrictions on how people use it): `LICENSE` now holds its text instead of the GPL v2. Commits before the swap stay GPL.
 - **The clean code is in LunaDR.** `Css.cs`, `CssAuthentication.cs` and `CssParts.cs` in `src/LunaDR.Core/Css/` are the clean side's files from
 	css-lib's final commit `6542e82`, changed only in their header comments; `CssTables.cs` is deleted. No file in the tree is derived from libdvdcss.
 	The public interface is exactly what it was before the clean-room work: `CssParts` is internal.
