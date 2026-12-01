@@ -8,6 +8,7 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 
 ## Status
 - Work is on the `clean-css` branch.
+- **License: none for now** (owner): `LICENSE` (GPL v2) removed, README says all rights reserved. Commits before the swap stay GPL.
 - **The clean code is in LunaDR.** `Css.cs`, `CssAuthentication.cs` and `CssParts.cs` in `src/LunaDR.Core/Css/` are the clean side's files from
 	css-lib's final commit `6542e82`, changed only in their header comments; `CssTables.cs` is deleted. No file in the tree is derived from libdvdcss.
 	The public interface is exactly what it was before the clean-room work: `CssParts` is internal.
@@ -47,8 +48,7 @@ with code written by a clean side that has never seen libdvdcss or those files, 
 - **History:** css-lib keeps every commit (never squashed or rewritten); LunaDR's history stays as it is (commits before the swap contain the GPL port).
 
 ## Next steps
-1. **License change (owner).** Update `LICENSE`, `README.md` and the initial plan's license line.
-	Commits before the swap stay GPL.
+None: the clean-room work is finished.
 
 ## Open questions
-- **What license after the swap?** (anti-circumvention law is a separate issue from the license.)
+None.

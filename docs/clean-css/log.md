@@ -303,3 +303,11 @@ Output hash identical in all runs (2000 sectors descrambled, 20000 CryptKey call
 	ffmpeg (BtbN build, development check only) decodes all of it (`-map 0:v -map 0:a -f null`) with no error: MPEG-2 720x480, AC-3 5.1 and 2.0, subtitles.
 	Not compared with MakeMKV's output (owner: checking that it plays is enough; it matches the parity goal "playable output").
 - This replaces the planned second drop to the clean side (`handover-2`). Next step left: the license change (owner).
+
+## 2026-11-30 21:35
+**Open question answered:** "What license after the swap?" Owner: **no license for now.**
+- `LICENSE` (GPL v2 text) removed; README's License section now says no license is granted (all rights reserved), that earlier versions were GPL because of the
+	libdvdcss port, and that commits before the swap stay GPL. The initial plan's license decision says the same.
+- Checked first that nothing else in the tree needs the GPL: the log records only the CSS code as ported; the Blu-ray code reads libaacs's key-file format
+	(KEYDB.cfg) and follows its documented layout, which is not a port. Only `LICENSE` and the README mentioned the GPL.
+- Last step done: the clean-room plan has no next steps and no open questions left.

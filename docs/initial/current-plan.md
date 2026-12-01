@@ -96,8 +96,8 @@ This file describes the present state only; the history is in [log.md](log.md).
 	When it can't be asked (a VIDEO_TS folder on a hard disk), the key search runs as before.
 - CSS code is our own rather than linked: readable, no native DLL. It was first ported from libdvdcss and has since been replaced by a clean-room
 	implementation (`docs/clean-css/plan.md`). libdvdcss could be an optional fallback if a disc defeats it.
-- License: GPL v2 or later for now (full text in `LICENSE`); it was needed for the libdvdcss port, which is gone from the tree.
-	The license after the swap is an open question in `docs/clean-css/plan.md`. No GPL-derived file may be added.
+- License: none for now (owner, 2026-11-30): no `LICENSE` file, all rights reserved. The GPL was needed only for the libdvdcss port, which is gone
+	from the tree; commits before the clean-room swap stay GPL. No GPL-derived file may be added.
 - Overlapping titles (`DiscScanner`, from cell lists; cells under 2 s ignored): a **duplicate** plays the same cells as an earlier title; a **compilation** ("play all") consists only of cells of 2+ other titles and isn't inside any single one. `info` marks both; `mkv … all --no-compilations / --no-duplicates` skips them (default keeps them, like MakeMKV). Probe `cellmap` shows the titles-vs-cells table.
 - Reading the disc: through the file system (`<drive>\VIDEO_TS\*.VOB`), after drive authentication.
 
