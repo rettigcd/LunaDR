@@ -1,0 +1,5 @@
+{
+    "workbench.editor.backgroundImage": "assets/lunadr-icon.png",
+    "github.copilot.chat.agent.backgroundTodoAgent.enabled": true,
+    "workbench.editor.backgroundImageOpacity": 0.2
+}
