@@ -1,4 +1,4 @@
-# LunaDR
+# Luna Disc Ripper (LunaDR)
 
 Rips movies and TV episodes from a DVD or a Blu-ray into MKV files, much like [MakeMKV](https://www.makemkv.com/) does.
 Everything is C# on .NET 10, with no external tools or native libraries needed at run time.
@@ -53,7 +53,7 @@ lunadr-cli mkv E: 0 C:\Rips          (playlist 00000 -> C:\Rips\<Disc name> - pl
 - Not supported: UHD (4K) discs, discs that use AACS bus encryption, 3D, menus.
 
 ### Files you supply for protected Blu-rays
-Blu-rays can have two layers of protection, and each needs a file that is not part of LunaDR. **LunaDR never downloads keys or tables.**
+Blu-rays can have two layers of protection, and each needs a file that is not part of LunaDR.
 DVDs need none of this.
 
 | Protection | Which discs | What you supply | Without it |
