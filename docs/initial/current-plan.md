@@ -40,7 +40,7 @@ This file describes the present state only; the history is in [log.md](log.md).
 	plus cell selection, naming, languages, duplicates/compilations, nav packs and the MKV writer.
 	Tests on real IFO files read git-ignored `tests/data/ifo/<disc>/` (now: Beauty and the Beast) and are skipped without it.
 	The sector reader takes an `ISectorSource`, so tests serve made-up sectors (`BadSectorSource` simulates a damaged disc).
-- `README.md`: what the project is, build, CLI and GUI usage, layout, license.
+- `README.md`: what the project is, build, CLI and GUI usage, the AACS and BD+ files a user supplies, layout, license. It does not list tested discs.
 - References: MakeMKV output listings in git-ignored `reference/makemkv/`; reference rips in git-ignored `reference/rips/`; the owner's Plex library (D:) holds MakeMKV rips of many of the owner's DVDs.
 
 ## Design decisions

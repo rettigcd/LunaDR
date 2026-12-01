@@ -870,3 +870,7 @@ Updated the links to them in `CLAUDE.md`, `README.md` and `docs/makemkv-feature-
 ## 2026-12-01 07:47
 **Decision (owner):** the license is now MIT, replacing the Unlicense (no reason recorded).
 `LICENSE`, the README License section and the license lines in both plans (here and `docs/clean-css/plan.md`) say so. Commits before the CSS swap stay GPL.
+
+## 2026-12-01 07:54
+**README fixed (owner's request):** it said BD+ was not supported. It now explains which files a user supplies for AACS and BD+ discs, where they go and how to check them.
+**Decision (owner):** the README does not list the discs tested; users do not need it. Both mentions were removed.

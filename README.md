@@ -9,13 +9,13 @@ Everything is C# on .NET 10, with no external tools or native libraries needed a
 
 The output is laid out like MakeMKV's: the video and audio are copied unchanged; DVD subtitles become VobSub tracks;
 closed captions become a text subtitle track; chapters are kept.
-Rips from five test discs were compared with MakeMKV's rips of the same titles and matched: identical video and audio data, caption times within a few milliseconds.
 
 ## Requirements
 - Windows 11 (the command line is written to be portable; see [docs/initial/current-plan.md](docs/initial/current-plan.md), "Platform").
 - The [.NET 10 SDK](https://dotnet.microsoft.com/download).
 - A DVD drive. CSS-protected discs are unlocked by the program itself.
-- For Blu-rays: a Blu-ray drive, and for AACS-encrypted discs a key file (see "Blu-ray" below).
+- For Blu-rays: a Blu-ray drive, and for protected discs (most commercial ones) files that you supply: an AACS key file, and for some discs a BD+ table.
+	See [Files you supply for protected Blu-rays](#files-you-supply-for-protected-blu-rays).
 
 ## Build
 ```
@@ -50,10 +50,47 @@ lunadr-cli info E:
 lunadr-cli mkv E: 0 C:\Rips          (playlist 00000 -> C:\Rips\<Disc name> - playlist 00000.mkv)
 ```
 - Formats: VC-1, H.264 and MPEG-2 video; AC3, E-AC3, DTS / DTS-HD, TrueHD (written as TrueHD plus its AC3 core; `--truehd-core=off` or the app's "AC3 copy of TrueHD" box leaves the core out) and LPCM audio; PGS subtitles.
-	Tested on one disc so far (The Goonies: VC-1, AC3, TrueHD, PGS); the others are unit-tested only.
-- Encrypted (AACS) discs need a key file in libaacs's `KEYDB.cfg` format that has the disc's entry, placed next to the program or in
-	`%APPDATA%\aacs\` or `%LOCALAPPDATA%\aacs\`. The program never downloads keys. `lunadr-cli info` says which key file it found.
-- Not supported: UHD (4K) discs, BD+ protection, 3D, menus.
+- Not supported: UHD (4K) discs, discs that use AACS bus encryption, 3D, menus.
+
+### Files you supply for protected Blu-rays
+Blu-rays can have two layers of protection, and each needs a file that is not part of LunaDR. **LunaDR never downloads keys or tables.**
+DVDs need none of this.
+
+| Protection | Which discs | What you supply | Without it |
+|---|---|---|---|
+| **AACS** (encryption) | nearly all commercial Blu-rays | a key file, `KEYDB.cfg`, that covers the disc | the disc can't be ripped |
+| **BD+** (deliberately damaged video, on top of AACS) | some commercial Blu-rays | the disc's conversion table, plus its media key in `KEYDB.cfg` | the disc rips, but the video has artifacts and some audio may be damaged |
+
+You don't have to know in advance which protection a disc has: `lunadr-cli info E:` reports it, with the key file it found and whether the BD+ table was found.
+
+#### AACS: the key file
+1. Get a key file in [libaacs](https://www.videolan.org/developers/libaacs.html)'s `KEYDB.cfg` format. It is a text file with one line per disc:
+	```
+	0x<disc ID, 40 hex digits> = <title> | D | <date> | M | 0x<media key> | I | 0x<volume ID> | V | 0x<VUK> | U | 1-0x<unit key>
+	```
+	To decrypt a disc, its line must have the volume unique key (`V`) or the unit keys (`U`). The disc ID is the SHA-1 of the disc's `AACS\Unit_Key_RO.inf`.
+2. Save it as `KEYDB.cfg` in one of these places (the first one found is used):
+	- the folder of the program (`lunadr-cli.exe` or `LunaDR.exe`)
+	- `%APPDATA%\aacs\` (recommended: both programs find it there, and a rebuild doesn't affect it)
+	- `%LOCALAPPDATA%\aacs\`
+3. Run `lunadr-cli info E:`; it shows the path of the key file it found.
+
+`info` does not check that the file has a key for the disc; that happens when a rip starts. If the disc's ID is not listed, LunaDR tries the unit keys
+of listed discs with the same volume name, and uses them only if they really decrypt the disc. If none do, the error message gives the disc ID to look for.
+
+#### BD+: the conversion table
+A BD+ disc needs the AACS key above, and also:
+
+1. **The media key in `KEYDB.cfg`.** The disc's own line must have the `M` field (not every key list includes it). The media key is used to find the disc's table.
+2. **The conversion table:** a file named `<media key, 32 hex digits>.bin`; a title may follow the key, as in `<media key>_SOME_TITLE.bin`.
+	Collections of tables are linked from [this Doom9 thread](https://forum.doom9.org/showthread.php?p=1886086).
+	A `.zip` that contains such files also works. `.7z` files are not read: unpack them, then copy the `.bin` file you need or re-pack them as a `.zip`.
+3. Put the `.bin` or `.zip` in one of these folders (create it if needed):
+	- `convtab\` in the folder of the program
+	- `%APPDATA%\bdplus\convtab\` (recommended)
+	- `%LOCALAPPDATA%\bdplus\convtab\`
+4. Run `lunadr-cli info E:`. It says that the table is used, or exactly what is missing (including the file name to look for).
+	The Windows app shows the same in its status line.
 
 ## Windows app
 ```
