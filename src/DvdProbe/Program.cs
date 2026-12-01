@@ -361,6 +361,10 @@ public static class Commands {
 		return 0;
 	}
 
+	[ProbeCommand("csshandshake", "Run the CSS handshake (Unlock) with the drive, print every drive call and its bytes, and check reading scrambled sectors before and after. Args: <drive> [recording file to write, for tests/LunaDR.Css.SpecTests/Recordings]")]
+	public static int CssHandshake(string[] args) =>
+		OperatingSystem.IsWindows() ? HandshakeProbe.Run(args.Length > 0 ? args[0] : "E:", args.Length > 1 ? args[1] : null) : 1;
+
 	[ProbeCommand("copyright", "Ask the drive whether the disc is copy-protected (copyright descriptor: 0 none, 1 CSS/CPPM, 2 CPRM). Args: <drive>")]
 	public static int Copyright(string[] args) {
 		string videoTs = IfoProbe.ResolveVideoTs(args.Length > 0 ? args[0] : "E:");
@@ -398,6 +402,8 @@ public static class Commands {
 		var titleSets = args.Skip(1).Select(int.Parse).ToList();
 		if (titleSets.Count == 0)
 			titleSets = Enumerable.Range(1, 99).TakeWhile(n => File.Exists(Path.Combine(videoTs, $"VTS_{n:00}_1.VOB"))).ToList();
+		string? unlockError = LunaDR.Core.Dvd.DriveUnlocker.TryUnlock(videoTs);
+		if (unlockError is not null) Console.WriteLine($"Unlock failed (reading may still work): {unlockError}");
 		foreach (int vts in titleSets) {
 			var sw = System.Diagnostics.Stopwatch.StartNew();
 			using var reader = LunaDR.Core.Dvd.VobReader.ForTitleSet(videoTs, vts);

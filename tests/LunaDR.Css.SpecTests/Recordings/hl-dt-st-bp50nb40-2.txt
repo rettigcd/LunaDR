@@ -1,0 +1,12 @@
+# CSS handshake recorded with DvdProbe csshandshake on 2026-11-30.
+# Drive: HL-DT-ST BD-RE BP50NB40, firmware 1.02.
+# Reading VTS 1 before the unlock: ok (256 sectors, 27 scrambled); after: ok (256 sectors, 27 scrambled).
+# One line per ICssDrive call: call, AGID, then '<' bytes sent or '>' reply (hex, wire order), or '! IOException'.
+# Last line: the bus key Unlock returned (host order).
+StartSession > 3
+SendChallenge 3 < 09080706050403020100
+ReadKey1 3 > 2A74D414FD
+ReadChallenge 3 > 7964590ACCFD3F6357F6
+SendKey2 3 < 7555AEC0D1
+ReadDiscKey 3 > 2048 bytes
+BusKey 8A05A31F05

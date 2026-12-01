@@ -1,0 +1,12 @@
+# CSS handshake recorded with DvdProbe csshandshake on 2026-11-30.
+# Drive: HL-DT-ST BD-RE BP50NB40, firmware 1.02.
+# Reading VTS 1 before the unlock: failed (Copy Protection Error - The read failed because the sector is encrypted.); after: ok (256 sectors, 27 scrambled).
+# One line per ICssDrive call: call, AGID, then '<' bytes sent or '>' reply (hex, wire order), or '! IOException'.
+# Last line: the bus key Unlock returned (host order).
+StartSession > 3
+SendChallenge 3 < 09080706050403020100
+ReadKey1 3 > 2A74D414FD
+ReadChallenge 3 > 74711C6E7A148520056D
+SendKey2 3 < 0DB862C5CC
+ReadDiscKey 3 > 2048 bytes
+BusKey EF4ADE634D

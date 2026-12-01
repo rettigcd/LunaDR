@@ -286,3 +286,20 @@ Output hash identical in all runs (2000 sectors descrambled, 20000 CryptKey call
 
 ## 2026-11-30 16:58
 - css-lib's remote URL (owner): https://github.com/rettigcd/content-scramble/
+
+## 2026-11-30 20:37
+**Step done: real-drive check** (owner put a CSS DVD in the drive: HL-DT-ST BD-RE BP50NB40, firmware 1.02; disc DEAD_ZONE_S4_D1, 14 title sets).
+- **New probe command `csshandshake`** (`src/DvdProbe/HandshakeProbe.cs`): runs `Unlock` through a recording `ICssDrive`, prints and optionally writes
+	every call with its AGID and bytes (wire order), and reads 256 sectors of VTS 1 before and after.
+	First run: before, the drive refused the read ("Copy Protection Error"); `Unlock` succeeded (AGID 3, variant 0, the drive accepted key 2);
+	after, the read worked (27 of 256 sectors scrambled). Second run: a different drive challenge, key 2 and bus key, as expected.
+- **Wire byte order (spec 5) confirmed:** the drive's key 1 `2A74D414FD` matches variant 0 only read reversed (the same bytes as `HandshakeTests`' variant 0 case).
+- **Replay test:** `tests/LunaDR.Css.SpecTests/RecordedHandshakeTests.cs` replays each file in `Recordings/` (the two recordings, `hl-dt-st-bp50nb40-1.txt` and `-2.txt`):
+	every call must be the next recorded one with the same bytes sent, and the bus key must match. The disc key block is recorded by length only (disc-specific, not needed).
+	`spec.md`'s stage table lists the new test. Only one drive was available; more can be recorded any time.
+- **Title keys:** the probe `key` found and verified all 14 title keys (0.4 to 16 s each). It failed at first: it never unlocked the drive and had only worked
+	when something else had; it now calls `DriveUnlocker.TryUnlock` first, like the other probe commands.
+- **End-to-end rip:** title 1 (42:33, 804,572 sectors) with the probe `rip` in 457 s, 1.6 GB, to the git-ignored `reference/rips/clean-css/title01.mkv`.
+	ffmpeg (BtbN build, development check only) decodes all of it (`-map 0:v -map 0:a -f null`) with no error: MPEG-2 720x480, AC-3 5.1 and 2.0, subtitles.
+	Not compared with MakeMKV's output (owner: checking that it plays is enough; it matches the parity goal "playable output").
+- This replaces the planned second drop to the clean side (`handover-2`). Next step left: the license change (owner).

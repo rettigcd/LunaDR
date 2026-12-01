@@ -29,6 +29,7 @@
 
 	<ItemGroup>
 		<None Include="Vectors/*.txt" CopyToOutputDirectory="PreserveNewest" />
+		<None Include="Recordings/*.txt" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
 
 </Project>
